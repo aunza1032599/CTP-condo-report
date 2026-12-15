@@ -232,14 +232,15 @@
               </div>
               <div>
                 <label for="regBuildingSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                  อาคาร / โซน
+                  ชั้น <span class="text-rose-500">*</span>
                 </label>
                 <select id="regBuildingSelect"
                   class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
-                  <option value="อาคาร A">อาคาร A</option>
-                  <option value="อาคาร B">อาคาร B</option>
-                  <option value="อาคาร C">อาคาร C</option>
-                  <option value="อาคารส่วนกลาง / Clubhouse">อาคารส่วนกลาง / Clubhouse</option>
+                  <option value="ชั้น 1">ชั้น 1</option>
+                  <option value="ชั้น 2">ชั้น 2</option>
+                  <option value="ชั้น 3">ชั้น 3</option>
+                  <option value="ชั้น 4">ชั้น 4</option>
+                  <option value="ชั้น 5">ชั้น 5</option>
                 </select>
               </div>
             </div>
@@ -413,7 +414,7 @@
         };
 
         window[cbName] = (data) => { cleanup(); resolve(data); };
-        script.onerror = () => { cleanup(); reject(new Error('เชื่อมต่อ Google Apps Script ไม่สำเร็จ กรุณาตรวจสอบว่าได้ Deploy Code.gs เวอร์ชัน 3.0 แล้ว')); };
+        script.onerror = () => { cleanup(); reject(new Error('เชื่อมต่อ Google Apps Script ไม่สำเร็จ กรุณาตรวจสอบว่าได้ Deploy Code.gs เวอร์ชันล่าสุดแล้ว')); };
         const timer = setTimeout(() => { cleanup(); reject(new Error('หมดเวลาการเชื่อมต่อ Google Apps Script กรุณาลองใหม่อีกครั้ง')); }, timeoutMs);
 
         const baseUrl = getScriptUrl();
@@ -750,8 +751,9 @@
       const existing = loadResidentSession();
       if (existing) {
         document.getElementById('alreadyLoggedInBox').classList.remove('hidden');
+        const floorText = existing.building ? `${existing.building} • ` : '';
         document.getElementById('alreadyLoggedInText').textContent =
-          `ห้อง ${existing.roomFormatted} (${existing.roomCode}) • ${existing.name || existing.phone}`;
+          `ห้อง ${existing.roomFormatted} (${existing.roomCode}) • ${floorText}${existing.name || existing.phone}`;
       }
 
       const params = new URLSearchParams(window.location.search);
