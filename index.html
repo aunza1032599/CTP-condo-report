@@ -42,7 +42,6 @@
   </script>
 
   <style>
-    /* เพิ่มความนุ่มนวลในการสลับหน้าและการแสดงผล */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -50,7 +49,6 @@
     .animate-fade-up {
       animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    /* ปรับแต่ง Scrollbar ให้สะอาดตา */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -75,15 +73,14 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 id="headerProjectName" class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight">CondoCare Residence</h1>
-              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-semibold">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                ออนไลน์
+              <span id="connectionStatusPill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                <span>กำลังตรวจสอบ...</span>
               </span>
             </div>
             <p class="text-[11px] sm:text-xs text-slate-500">ระบบรับแจ้งเรื่องร้องเรียน ซ่อมบำรุง และติดตามสถานะ</p>
           </div>
         </div>
-        <!-- ปุ่มเปิดหน้าแอดมินบนมือถือ -->
         <button type="button" onclick="switchTab('admin')" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
@@ -125,6 +122,17 @@
   <!-- ======================================================================= -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
+    <!-- แถบแจ้งเตือนหากเชื่อมต่อ Google Apps Script ไม่ได้ -->
+    <div id="backendWarningBox" class="hidden mb-5 rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-900 space-y-1.5 animate-fade-up">
+      <div class="font-bold flex items-center gap-2 text-rose-700">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span id="backendWarningTitle">ไม่สามารถเชื่อมต่อ Google Apps Script ได้</span>
+      </div>
+      <p id="backendWarningDetail" class="text-rose-800 leading-relaxed"></p>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- TAB 1: ฟอร์มแจ้งเรื่องร้องเรียน (Submit Ticket View)                    -->
     <!-- ===================================================================== -->
@@ -132,7 +140,6 @@
 
       <!-- แบนเนอร์ต้อนรับดีไซน์พรีเมียมพร้อมสายด่วน 24 ชม. -->
       <div class="relative rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 p-6 sm:p-8 text-white shadow-soft overflow-hidden">
-        <!-- แสงตกแต่งพื้นหลัง -->
         <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-brand-500/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-emerald-400/10 blur-3xl"></div>
 
@@ -354,7 +361,6 @@
                 <p class="text-xs text-slate-500">ใช้เพื่อติดต่อประสานงานและแจ้งความคืบหน้าการแก้ไขเท่านั้น</p>
               </div>
             </div>
-            <!-- สวิตช์ไม่ประสงค์ออกนาม -->
             <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 px-3.5 py-2.5 rounded-xl border border-slate-200 transition">
               <input type="checkbox" id="anonymousToggle" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 cursor-pointer">
               <span class="text-xs font-semibold text-slate-700">แจ้งแบบไม่ประสงค์ออกนาม</span>
@@ -398,6 +404,12 @@
             </div>
           </div>
 
+          <!-- กล่องแสดง Error เฉพาะตอนส่งฟอร์มไม่สำเร็จ -->
+          <div id="submitErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-800 space-y-1">
+            <div class="font-bold text-rose-700">ส่งข้อมูลไม่สำเร็จ (ยังไม่ได้บันทึกลง Google Sheets)</div>
+            <p id="submitErrorText"></p>
+          </div>
+
           <!-- ปุ่มส่งข้อมูล -->
           <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
             <div class="flex items-center gap-2 text-xs text-slate-500">
@@ -426,7 +438,6 @@
     <!-- TAB 2: ติดตามสถานะเรื่องร้องเรียน (Track Tickets View)                 -->
     <!-- ===================================================================== -->
     <section id="view-track" class="hidden space-y-6 animate-fade-up">
-      <!-- การ์ดค้นหา Ticket แบบเรียลไทม์ -->
       <div class="bg-gradient-to-br from-slate-900 to-brand-950 rounded-3xl p-6 sm:p-7 text-white shadow-soft space-y-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div class="space-y-1">
@@ -456,10 +467,8 @@
         </form>
       </div>
 
-      <!-- ผลลัพธ์การค้นหาจาก Google Sheets -->
       <div id="lookupResultBox" class="hidden animate-fade-up"></div>
 
-      <!-- ประวัติการแจ้งเรื่องจากอุปกรณ์นี้ -->
       <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
@@ -475,7 +484,6 @@
           </button>
         </div>
 
-        <!-- ตัวกรองสถานะ -->
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="setTrackFilter('all')" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition">ทั้งหมด</button>
           <button type="button" onclick="setTrackFilter('emergency')" data-filter="emergency" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition">ฉุกเฉิน</button>
@@ -483,7 +491,6 @@
           <button type="button" onclick="setTrackFilter('done')" data-filter="done" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition">เสร็จสิ้นแล้ว</button>
         </div>
 
-        <!-- รายการ Ticket ที่เคยแจ้ง -->
         <div id="ticketHistoryList" class="space-y-3.5"></div>
       </div>
     </section>
@@ -492,8 +499,6 @@
     <!-- TAB 3: ระบบแอดมิน (ตรวจสอบรหัสผ่านที่ Google Apps Script)               -->
     <!-- ===================================================================== -->
     <section id="view-admin" class="hidden space-y-6 animate-fade-up">
-
-      <!-- หน้าจอล็อกอินแอดมิน (รหัสผ่านถูกตรวจสอบฝั่ง Google Apps Script เท่านั้น) -->
       <div id="adminLoginCard" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-soft p-6 sm:p-8 space-y-6">
         <div class="text-center space-y-2">
           <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-800 to-brand-800 text-white mx-auto flex items-center justify-center shadow-md">
@@ -530,9 +535,7 @@
         </div>
       </div>
 
-      <!-- แผงควบคุมแอดมิน (แสดงเมื่อยืนยันรหัสผ่านกับ Apps Script สำเร็จ) -->
       <div id="adminDashboardPanel" class="hidden space-y-5">
-        <!-- แถบหัวข้อแอดมิน -->
         <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-soft flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div class="space-y-1">
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold">
@@ -558,10 +561,8 @@
           </div>
         </div>
 
-        <!-- สรุป KPI 5 การ์ด -->
         <div id="adminStatsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
 
-        <!-- ค้นหาและตัวกรองรายการ -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card p-4 flex flex-col md:flex-row gap-3">
           <input type="text" id="adminSearchInput" oninput="renderAdminTickets()" placeholder="ค้นหา Ticket ID, เลขห้อง, ชื่อผู้แจ้ง, รายละเอียด..."
             class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -583,7 +584,6 @@
           </select>
         </div>
 
-        <!-- รายการคำร้องเรียนทั้งหมดจาก Google Sheets -->
         <div id="adminTicketsList" class="space-y-3.5"></div>
       </div>
     </section>
@@ -611,7 +611,7 @@
           </svg>
         </div>
         <h3 class="text-lg font-bold">รับเรื่องร้องเรียนเรียบร้อยแล้ว</h3>
-        <p id="receiptSubtitle" class="text-xs text-emerald-100">ระบบได้บันทึกข้อมูลและส่งต่อทีมที่รับผิดชอบแล้ว</p>
+        <p id="receiptSubtitle" class="text-xs text-emerald-100">ระบบได้บันทึกข้อมูลลง Google Sheets เรียบร้อยแล้ว</p>
       </div>
       <div class="p-6 space-y-4">
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center space-y-1">
@@ -689,20 +689,12 @@
   <!-- 7. JavaScript หลักของหน้าเว็บ (GitHub Pages Frontend)                    -->
   <!-- ======================================================================= -->
   <script>
-    /**
-     * =========================================================================
-     * ส่วนตั้งค่าหลักของโครงการ (ใส่ Web App URL ของคุณเรียบร้อยแล้ว)
-     * =========================================================================
-     */
     const APP_CONFIG = {
       projectName: 'CondoCare Residence',
       emergencyPhone: '02-000-0000',
       scriptUrl: 'https://script.google.com/macros/s/AKfycbyfIQHN98PaD6p84-THS8CmTxavWY6U4UbIhGNlxvca45TYghVcBhL5Xrq2IpvEkZEa8Q/exec'
     };
 
-    /**
-     * โครงสร้างข้อมูล 7 กลุ่มงานหลัก, หมวดหมู่ย่อย, ปุ่มอาการด่วน และทีมรับผิดชอบ (Smart Routing)
-     */
     const CATEGORIES = [
       {
         id: 'building',
@@ -827,15 +819,11 @@
       photoDataUrl: null,
       photoFileName: null,
       trackFilter: 'all',
-      // สถานะฝั่งแอดมิน (รหัสผ่านถูกเก็บใน memory ชั่วคราวหลังผ่านการตรวจจาก Apps Script)
       adminPasscode: '',
       adminTickets: [],
       adminEditingId: null
     };
 
-    /**
-     * เริ่มต้นระบบเมื่อโหลดหน้าเว็บเสร็จ
-     */
     document.addEventListener('DOMContentLoaded', () => {
       try {
         initBranding();
@@ -844,6 +832,7 @@
         renderTicketHistory();
         bindEvents();
         switchTab('report');
+        checkBackendHealth();
       } catch (err) {
         console.error('Initialization error:', err);
         showToast('เกิดข้อผิดพลาดในการเริ่มต้นระบบ', 'error');
@@ -865,8 +854,44 @@
     }
 
     /**
-     * สลับแท็บหน้าจอหลัก (แจ้งเรื่อง / ติดตามสถานะ / แอดมิน)
+     * ตรวจสอบการเชื่อมต่อกับ Google Apps Script อัตโนมัติเมื่อเปิดหน้าเว็บ
      */
+    async function checkBackendHealth() {
+      const pill = document.getElementById('connectionStatusPill');
+      const warnBox = document.getElementById('backendWarningBox');
+      const warnTitle = document.getElementById('backendWarningTitle');
+      const warnDetail = document.getElementById('backendWarningDetail');
+
+      try {
+        const res = await fetch(APP_CONFIG.scriptUrl, { method: 'GET', redirect: 'follow' });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error('Apps Script ไม่ได้ส่งค่า JSON กลับมา (กรุณาตรวจสอบว่า Deploy ตั้งค่าผู้ที่มีสิทธิ์เข้าถึงเป็น "ทุกคน (Anyone)" และเลือก "เวอร์ชันใหม่" แล้ว)');
+        }
+
+        if (data.status === 'ok') {
+          pill.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-semibold';
+          pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>เชื่อมต่อชีตแล้ว</span>';
+          warnBox.classList.add('hidden');
+        } else if (data.status === 'error') {
+          pill.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-semibold';
+          pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>ชีตมีปัญหา</span>';
+          warnTitle.textContent = 'Google Apps Script แจ้งข้อผิดพลาดขณะเชื่อมต่อชีต';
+          warnDetail.textContent = data.message || 'กรุณาตรวจสอบไฟล์ Code.gs แล้วกด Deploy > Manage deployments > Edit > เวอร์ชันใหม่';
+          warnBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        pill.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>รอตรวจสอบการ Deploy</span>';
+        warnTitle.textContent = 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้';
+        warnDetail.textContent = err.message || 'กรุณาตรวจสอบใน Google Apps Script ว่าได้กด Deploy > Manage deployments > Edit > เลือก "เวอร์ชันใหม่ (New version)" และตั้งสิทธิ์เป็น "ทุกคน (Anyone)" แล้ว';
+        warnBox.classList.remove('hidden');
+      }
+    }
+
     function switchTab(tabName) {
       state.activeTab = tabName;
       ['report', 'track', 'admin'].forEach(name => {
@@ -888,9 +913,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /**
-     * อัปเดตตัวเลขขั้นตอนบนแบนเนอร์ให้สอดคล้องกับความคืบหน้าการกรอกฟอร์ม
-     */
     function updateStepBadges() {
       const hasCat = Boolean(state.selectedCategoryId);
       const hasDetails = Boolean(document.getElementById('detailsInput').value.trim());
@@ -904,11 +926,6 @@
         : 'w-6 h-6 rounded-full bg-white/15 text-slate-200 font-bold flex items-center justify-center text-xs shrink-0 transition';
     }
 
-    /**
-     * =========================================================================
-     * ส่วนฟอร์มแจ้งเรื่องร้องเรียน (7 Categories + Sub-categories + Quick Chips)
-     * =========================================================================
-     */
     function renderCategories() {
       const grid = document.getElementById('categoryGrid');
       grid.innerHTML = CATEGORIES.map(cat => {
@@ -1190,8 +1207,15 @@
       return `CMP-${yy}${mm}${dd}-${rand}`;
     }
 
+    /**
+     * ส่งข้อมูลเข้า Google Apps Script พร้อมตรวจสอบผลลัพธ์จริง (ไม่ซ่อน Error)
+     */
     async function handleFormSubmit(e) {
       e.preventDefault();
+      const submitErrorBox = document.getElementById('submitErrorBox');
+      const submitErrorText = document.getElementById('submitErrorText');
+      submitErrorBox.classList.add('hidden');
+
       if (!validateForm()) {
         showToast('กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน', 'error');
         return;
@@ -1202,7 +1226,7 @@
       const btnText = document.getElementById('submitBtnText');
       submitBtn.disabled = true;
       spinner.classList.remove('hidden');
-      btnText.textContent = 'กำลังส่งข้อมูลไปยังระบบ...';
+      btnText.textContent = 'กำลังบันทึกข้อมูลลง Google Sheets...';
 
       try {
         const cat = CATEGORIES.find(c => c.id === state.selectedCategoryId);
@@ -1238,35 +1262,27 @@
           syncedToSheet: false
         };
 
+        const response = await fetch(APP_CONFIG.scriptUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await response.text();
+        let resJson = null;
         try {
-          const response = await fetch(APP_CONFIG.scriptUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-          if (response.ok) {
-            const resJson = await response.json().catch(() => ({ status: 'success' }));
-            if (resJson.status === 'error') throw new Error(resJson.message || 'Apps Script Error');
-            payload.syncedToSheet = true;
-            if (resJson.photoUrl) payload.photoUrl = resJson.photoUrl;
-          } else {
-            await fetch(APP_CONFIG.scriptUrl, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(payload)
-            });
-            payload.syncedToSheet = true;
-          }
-        } catch (networkErr) {
-          await fetch(APP_CONFIG.scriptUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-          payload.syncedToSheet = true;
+          resJson = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error('เซิร์ฟเวอร์ Google Apps Script ไม่ได้ส่งค่า JSON กลับมา กรุณาตรวจสอบว่าได้กด Deploy เวอร์ชันใหม่และตั้งสิทธิ์เป็น "ทุกคน (Anyone)" แล้ว');
         }
+
+        if (resJson.status !== 'success') {
+          throw new Error(resJson.message || 'Google Apps Script แจ้งข้อผิดพลาดขณะบันทึกข้อมูล');
+        }
+
+        payload.syncedToSheet = true;
+        if (resJson.photoUrl) payload.photoUrl = resJson.photoUrl;
 
         const historyRecord = { ...payload, photoData: '', hasPhoto: Boolean(state.photoDataUrl) };
         saveTicketToLocal(historyRecord);
@@ -1274,7 +1290,9 @@
         resetForm();
       } catch (err) {
         console.error('Submit error:', err);
-        showToast('เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 'error');
+        submitErrorText.textContent = err.message || 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้ กรุณาตรวจสอบว่าได้อัปเดต Code.gs และกด Deploy เวอร์ชันใหม่แล้ว';
+        submitErrorBox.classList.remove('hidden');
+        showToast('บันทึกข้อมูลไม่สำเร็จ กรุณาดูรายละเอียดด้านล่างปุ่มส่ง', 'error');
       } finally {
         submitBtn.disabled = false;
         spinner.classList.add('hidden');
@@ -1294,6 +1312,7 @@
       document.getElementById('subCategorySection').classList.add('hidden');
       document.getElementById('routingIndicator').classList.add('hidden');
       document.getElementById('emergencyAutoBanner').classList.add('hidden');
+      document.getElementById('submitErrorBox').classList.add('hidden');
 
       ['unitInput', 'nameInput', 'contactInput'].forEach(id => {
         const el = document.getElementById(id);
@@ -1308,7 +1327,7 @@
 
     function openReceiptModal(ticket) {
       document.getElementById('receiptTicketId').textContent = ticket.ticketId;
-      document.getElementById('receiptSubtitle').textContent = `บันทึกข้อมูลและส่งต่อให้ "${ticket.routingTeam}" เรียบร้อยแล้ว`;
+      document.getElementById('receiptSubtitle').textContent = `บันทึกข้อมูลลง Google Sheets และส่งต่อให้ "${ticket.routingTeam}" เรียบร้อยแล้ว`;
 
       document.getElementById('receiptSummaryRows').innerHTML = `
         <div class="flex justify-between gap-2 py-1.5 border-b border-slate-100">
@@ -1342,11 +1361,6 @@
       copyTextToClipboard(id, 'คัดลอกรหัสอ้างอิง ' + id + ' แล้ว');
     }
 
-    /**
-     * =========================================================================
-     * ส่วนติดตามสถานะเรื่องร้องเรียน (พร้อม Stepper + กล่องคำตอบกลับจากเจ้าหน้าที่)
-     * =========================================================================
-     */
     function loadTicketsFromLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.TICKETS);
@@ -1510,10 +1524,12 @@
       resultBox.innerHTML = `<div class="bg-white rounded-2xl border border-brand-200 p-5 text-sm text-brand-700 font-medium">กำลังค้นหาสถานะล่าสุดจาก Google Sheets...</div>`;
 
       try {
-        const res = await fetch(`${APP_CONFIG.scriptUrl}?ticketId=${encodeURIComponent(ticketId)}`);
+        const res = await fetch(`${APP_CONFIG.scriptUrl}?ticketId=${encodeURIComponent(ticketId)}`, { redirect: 'follow' });
         const data = await res.json();
         if (data.status === 'found' && data.ticket) {
           resultBox.innerHTML = buildTicketCardHtml(data.ticket, true);
+        } else if (data.status === 'error') {
+          resultBox.innerHTML = `<div class="bg-rose-50 rounded-2xl border border-rose-200 p-4 text-xs sm:text-sm text-rose-700 font-medium">Apps Script แจ้งข้อผิดพลาด: ${escapeHtml(data.message)}</div>`;
         } else {
           resultBox.innerHTML = `<div class="bg-rose-50 rounded-2xl border border-rose-200 p-4 text-xs sm:text-sm text-rose-700 font-medium">ไม่พบรหัสอ้างอิง <strong>${escapeHtml(ticketId)}</strong> ในระบบ กรุณาตรวจสอบตัวอักษรอีกครั้ง</div>`;
         }
@@ -1535,7 +1551,7 @@
 
       for (let i = 0; i < Math.min(tickets.length, 12); i++) {
         try {
-          const res = await fetch(`${APP_CONFIG.scriptUrl}?ticketId=${encodeURIComponent(tickets[i].ticketId)}`);
+          const res = await fetch(`${APP_CONFIG.scriptUrl}?ticketId=${encodeURIComponent(tickets[i].ticketId)}`, { redirect: 'follow' });
           const data = await res.json();
           if (data.status === 'found' && data.ticket) {
             tickets[i].ticketStatus = data.ticket.ticketStatus || tickets[i].ticketStatus;
@@ -1553,11 +1569,6 @@
       showToast(`อัปเดตสถานะล่าสุดสำเร็จ ${updatedCount} รายการ`, 'success');
     }
 
-    /**
-     * =========================================================================
-     * ส่วนระบบแอดมิน (ส่งรหัสผ่านไปตรวจสอบที่ Google Apps Script โดยตรง)
-     * =========================================================================
-     */
     async function handleAdminLoginSubmit(e) {
       e.preventDefault();
       const passcode = document.getElementById('adminPasscodeInput').value.trim();
@@ -1570,6 +1581,7 @@
       try {
         const res = await fetch(APP_CONFIG.scriptUrl, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'admin_list', passcode })
         });
@@ -1603,6 +1615,7 @@
       try {
         const res = await fetch(APP_CONFIG.scriptUrl, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'admin_list', passcode: state.adminPasscode })
         });
@@ -1743,6 +1756,7 @@
 
         const res = await fetch(APP_CONFIG.scriptUrl, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'admin_update',
@@ -1770,11 +1784,6 @@
       }
     }
 
-    /**
-     * =========================================================================
-     * ฟังก์ชันช่วยเหลือทั่วไป (Status Badge, Clipboard, Toast, Escape)
-     * =========================================================================
-     */
     function getStatusBadgeClass(status) {
       const s = (status || '').trim();
       if (s.includes('เสร็จ')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
