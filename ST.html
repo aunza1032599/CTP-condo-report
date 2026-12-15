@@ -1,1 +1,1796 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ST — รายงานสถิติและรายละเอียดงานซ่อมรายเดือน | Chateau In Town Pinklao</title>
 
+  <!-- โหลดฟอนต์ Inter และ Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- โหลด Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+              950: '#042f2e',
+            }
+          },
+          boxShadow: {
+            'card': '0 6px 24px -6px rgba(15, 23, 42, 0.06)',
+            'soft': '0 16px 40px -14px rgba(15, 23, 42, 0.16)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ===================================================================== */
+    /* การตั้งค่ารูปแบบการพิมพ์รายงาน (Print / Save as PDF A4)                */
+    /* ===================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 11mm 10mm 12mm 10mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .print-card {
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+        border-radius: 10px !important;
+        break-inside: avoid;
+      }
+
+      .print-section {
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+        border-radius: 10px !important;
+        margin-bottom: 12px !important;
+      }
+
+      .print-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 10px !important;
+      }
+
+      thead {
+        display: table-header-group !important;
+      }
+
+      tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      th, td {
+        padding: 5px 6px !important;
+      }
+
+      .overflow-x-auto {
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- 1. หน้าจอยืนยันสิทธิ์ส่วนตัว (Private Auth Gate — ใช้รหัสผ่านแอดมิน)     -->
+  <!-- ======================================================================= -->
+  <div id="authGateView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-brand-950 to-slate-900 no-print">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-soft border border-white/20 p-7 sm:p-8 space-y-6 animate-fade-up">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-700 to-slate-900 text-white mx-auto flex items-center justify-center shadow-lg">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
+          Private Analytics Report (ST.html)
+        </span>
+        <h1 class="text-xl font-bold text-slate-900">รายงานสถิติงานซ่อมรายเดือน</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Chateau In Town Pinklao • ดึงข้อมูลจากชีต <strong class="font-mono text-slate-700">Tickets</strong> สำหรับดูส่วนตัวและพิมพ์รายงาน</p>
+      </div>
+
+      <form id="authForm" class="space-y-4">
+        <div>
+          <label for="passcodeInput" class="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านเข้าดูรายงาน (Admin Passcode)</label>
+          <input type="password" id="passcodeInput" required autocomplete="off" placeholder="กรอกรหัสผ่านเจ้าหน้าที่เพื่อดึงข้อมูลสถิติ"
+            class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+        </div>
+        <p id="authError" class="hidden text-xs text-rose-700 font-medium bg-rose-50 border border-rose-200 px-3.5 py-2.5 rounded-xl"></p>
+        <button type="submit" id="authSubmitBtn"
+          class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-brand-800 text-white text-sm font-bold shadow-md transition cursor-pointer disabled:opacity-60">
+          เข้าสู่หน้ารายงานสถิติ
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span id="authConnStatus" class="inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span>
+          <span>กำลังตรวจสอบการเชื่อมต่อ...</span>
+        </span>
+        <span class="font-mono">Sheet: Tickets</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 2. หน้าหลักรายงานสถิติ (Dashboard + Print-Ready Report)                  -->
+  <!-- ======================================================================= -->
+  <div id="reportAppView" class="hidden flex-1 flex flex-col">
+
+    <!-- แถบควบคุมด้านบน (ซ่อนอัตโนมัติเวลาสั่งพิมพ์) -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white shadow-md no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- ชื่อระบบ -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">ST</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-bold leading-tight truncate">สถิติและรายงานงานซ่อมรายเดือน</h1>
+              <span id="sheetSourceBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[10px] font-semibold">
+                ชีต: Tickets
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-300 truncate">Chateau In Town Pinklao • โหมดดูส่วนตัวและพิมพ์รายงานสรุปประจำเดือน</p>
+          </div>
+        </div>
+
+        <!-- ตัวเลือกเดือน/ปี และปุ่มสั่งงาน -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- ปุ่มเปลี่ยนเดือนก่อนหน้า / ถัดไป -->
+          <div class="flex items-center bg-white/10 rounded-xl p-1 border border-white/15">
+            <button type="button" onclick="shiftMonth(-1)" title="เดือนก่อนหน้า"
+              class="px-2.5 py-1.5 rounded-lg hover:bg-white/15 text-xs font-bold transition cursor-pointer">◀</button>
+            <select id="monthSelect" onchange="onPeriodChanged()" aria-label="เลือกเดือน"
+              class="bg-transparent text-white text-xs sm:text-sm font-semibold px-2 py-1 focus:outline-none cursor-pointer [&>option]:text-slate-900">
+            </select>
+            <select id="yearSelect" onchange="onPeriodChanged()" aria-label="เลือกปี"
+              class="bg-transparent text-white text-xs sm:text-sm font-semibold px-2 py-1 focus:outline-none cursor-pointer [&>option]:text-slate-900">
+            </select>
+            <button type="button" onclick="shiftMonth(1)" title="เดือนถัดไป"
+              class="px-2.5 py-1.5 rounded-lg hover:bg-white/15 text-xs font-bold transition cursor-pointer">▶</button>
+          </div>
+
+          <button type="button" onclick="jumpToCurrentMonth()"
+            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">
+            เดือนปัจจุบัน
+          </button>
+
+          <button type="button" onclick="refreshData(true)"
+            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span>รีเฟรช</span>
+          </button>
+
+          <button type="button" onclick="exportMonthlyCsv()"
+            class="px-3 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>CSV</span>
+          </button>
+
+          <button type="button" onclick="printMonthlyReport()"
+            class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 text-xs sm:text-sm font-bold shadow-md transition cursor-pointer inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            <span>พิมพ์รายงาน / PDF</span>
+          </button>
+
+          <button type="button" onclick="logoutStats()"
+            class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-xs font-semibold transition cursor-pointer">
+            ออก
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบตัวเลือกการกรองและตั้งค่าหน้าพิมพ์ (ซ่อนเมื่อพิมพ์) -->
+      <div class="bg-slate-800/90 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+            <input type="text" id="filterSearch" oninput="renderReport()" placeholder="กรองรายละเอียด: ค้นหากลุ่มงาน, หมวดหมู่ย่อย, ทีม, รายละเอียด..."
+              class="flex-1 min-w-[180px] max-w-xs px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-white placeholder:text-slate-400 text-xs focus:outline-none focus:ring-1 focus:ring-brand-400">
+            <select id="filterPriority" onchange="renderReport()"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-white text-xs focus:outline-none">
+              <option value="all">ความเร่งด่วนทั้งหมด</option>
+              <option value="ฉุกเฉิน">ฉุกเฉิน</option>
+              <option value="ด่วน">ด่วน</option>
+              <option value="ปกติ">ปกติ</option>
+            </select>
+            <select id="filterTeam" onchange="renderReport()"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-white text-xs focus:outline-none max-w-[200px]">
+              <option value="all">ทีมรับผิดชอบทั้งหมด</option>
+            </select>
+            <button type="button" onclick="resetFilters()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs cursor-pointer">
+              ล้างตัวกรอง
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="optIncludeYearly" checked onchange="togglePrintOptions()" class="rounded text-brand-500">
+              <span>แสดงกราฟรายปี</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="optIncludeCancelled" checked onchange="togglePrintOptions()" class="rounded text-brand-500">
+              <span>แสดงรายการยกเลิก</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="optPageBreakDetails" onchange="togglePrintOptions()" class="rounded text-brand-500">
+              <span>ขึ้นหน้าใหม่ก่อนตารางรายละเอียด</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- พื้นที่รายงานทั้งหมด (แสดงบนหน้าจอและส่งเข้าเครื่องพิมพ์)                -->
+    <!-- ===================================================================== -->
+    <main id="printableReport" class="print-container flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- หัวรายงานทางการ (Formal Report Header) -->
+      <section class="print-section bg-white rounded-3xl border border-slate-200 shadow-card p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-slate-200 pb-4">
+          <div class="space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-brand-700">Chateau In Town Pinklao — Monthly Maintenance &amp; Complaint Report</div>
+            <h2 id="reportMainTitle" class="text-xl sm:text-2xl font-bold text-slate-900">รายงานสถิติและรายละเอียดงานแจ้งซ่อมประจำเดือน -</h2>
+            <p id="reportDateRange" class="text-xs sm:text-sm text-slate-600">รอบการนับเดือน: วันที่ 1 – 31 - (หากเลยวันสิ้นเดือนถือเป็นงานข้ามเดือน)</p>
+          </div>
+          <div class="text-left sm:text-right text-xs text-slate-500 space-y-1 shrink-0 bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl border sm:border-0 border-slate-200">
+            <div><strong>แหล่งข้อมูล:</strong> Google Sheets (<span id="reportSheetName" class="font-mono text-slate-700">Tickets</span>)</div>
+            <div><strong>พิมพ์ / อัปเดตเมื่อ:</strong> <span id="reportGeneratedAt">-</span></div>
+            <div id="reportActiveFilterNote" class="hidden text-amber-700 font-semibold"></div>
+          </div>
+        </div>
+
+        <!-- คำอธิบายเกณฑ์การนับเดือนและงานข้ามเดือน -->
+        <div class="mt-3.5 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] text-slate-600">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2">
+            <strong class="text-slate-800">เกณฑ์รอบเดือน:</strong> นับตั้งแต่วันที่ <strong>1</strong> ถึงวันสิ้นเดือน (<strong>28/29/30/31</strong>) ตามคอลัมน์ <em>วัน-เวลาที่แจ้ง</em>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 px-3 py-2">
+            <strong class="text-emerald-900">ซ่อมสำเร็จ / ไม่สำเร็จ:</strong> สำเร็จคือสถานะ <em>เสร็จสิ้น</em> ส่วนไม่สำเร็จคือ <em>รอดำเนินการ / กำลังดำเนินการ / รออะไหล่</em>
+          </div>
+          <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 px-3 py-2">
+            <strong class="text-amber-900">งานข้ามเดือน:</strong> แยกชัดทั้ง <em>งานยกยอดค้างมาจากเดือนก่อน</em> และ <em>งานแจ้งเดือนนี้ที่เลยสิ้นเดือน (30/31)</em>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ส่วนที่ 1: ตัวเลขสรุปภาพรวมประจำเดือน (Executive KPI Cards)          -->
+      <!-- =================================================================== -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" id="kpiSummaryGrid"></section>
+
+      <!-- =================================================================== -->
+      <!-- ส่วนที่ 2: กราฟสรุปแนวโน้มรายเดือนตลอดปี (Yearly Monthly Comparison) -->
+      <!-- =================================================================== -->
+      <section id="yearlyTrendSection" class="print-section bg-white rounded-3xl border border-slate-200 shadow-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">ภาพรวมปริมาณงานรายเดือน ประจำปี <span id="yearlyChartYear">-</span></h3>
+            <p class="text-xs text-slate-500">เปรียบเทียบยอดแจ้งใหม่แต่ละเดือน (คลิกที่แท่งเดือนเพื่อสลับดูรายงานของเดือนนั้นได้ทันที)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>ซ่อมสำเร็จ</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>ยังไม่สำเร็จ</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300"></span>ยกเลิก</span>
+          </div>
+        </div>
+        <div id="yearlyChartContainer" class="grid grid-cols-6 sm:grid-cols-12 gap-2 items-end pt-3"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ส่วนที่ 3: ตารางสรุปยอดตัวเลขแยกตามหัวข้อทั้ง 6 คอลัมน์               -->
+      <!-- =================================================================== -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 3.1 สรุปตามระดับความเร่งด่วน -->
+        <div class="print-section bg-white rounded-3xl border border-slate-200 shadow-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">1. สรุปตัวเลขตามระดับความเร่งด่วน</h3>
+            <span class="text-[11px] text-slate-500">งานแจ้งใหม่ในเดือน + ยกยอดมา</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-y border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">ระดับความเร่งด่วน</th>
+                  <th class="py-2.5 px-2 text-right font-bold">แจ้งในเดือน</th>
+                  <th class="py-2.5 px-2 text-right font-bold text-indigo-700">ข้ามเดือนมา</th>
+                  <th class="py-2.5 px-2 text-right font-bold text-emerald-700">สำเร็จ</th>
+                  <th class="py-2.5 px-2 text-right font-bold text-rose-700">ไม่สำเร็จ</th>
+                  <th class="py-2.5 px-2 text-right font-bold text-slate-500">ยกเลิก</th>
+                </tr>
+              </thead>
+              <tbody id="priorityStatsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3.2 สรุปตามสถานะงาน -->
+        <div class="print-section bg-white rounded-3xl border border-slate-200 shadow-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">2. สรุปตัวเลขตามสถานะงาน</h3>
+            <span class="text-[11px] text-slate-500">สัดส่วนสถานะงานในเดือนนี้</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-y border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">สถานะงาน</th>
+                  <th class="py-2.5 px-2 text-right font-bold">งานเดือนนี้</th>
+                  <th class="py-2.5 px-2 text-right font-bold text-indigo-700">ข้ามเดือนมา</th>
+                  <th class="py-2.5 px-2 text-right font-bold">รวมดูแล</th>
+                  <th class="py-2.5 px-3 text-right font-bold">สัดส่วน</th>
+                </tr>
+              </thead>
+              <tbody id="statusStatsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.3 สรุปตามทีมผู้รับผิดชอบ (Routing) -->
+      <section class="print-section bg-white rounded-3xl border border-slate-200 shadow-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">3. สรุปผลงานตามทีมผู้รับผิดชอบ (Routing)</h3>
+          <span class="text-[11px] text-slate-500">วัดประสิทธิภาพการปิดงานของแต่ละฝ่าย (ไม่นับรวมงานที่ลูกบ้านยกเลิก)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-y border-slate-200">
+                <th class="py-2.5 px-3 font-bold">ทีมผู้รับผิดชอบ (Routing)</th>
+                <th class="py-2.5 px-2 text-right font-bold">แจ้งในเดือน</th>
+                <th class="py-2.5 px-2 text-right font-bold text-indigo-700">ยกยอดข้ามเดือน</th>
+                <th class="py-2.5 px-2 text-right font-bold text-emerald-700">ซ่อมสำเร็จ</th>
+                <th class="py-2.5 px-2 text-right font-bold text-rose-700">ยังไม่สำเร็จ</th>
+                <th class="py-2.5 px-2 text-right font-bold text-slate-500">ยกเลิก</th>
+                <th class="py-2.5 px-3 text-right font-bold">อัตราสำเร็จ</th>
+              </tr>
+            </thead>
+            <tbody id="teamStatsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3.4 สรุปตามกลุ่มงานหลัก และ หมวดหมู่ย่อย -->
+      <section class="print-section bg-white rounded-3xl border border-slate-200 shadow-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">4. สรุปตัวเลขตามกลุ่มงานหลัก และหมวดหมู่ย่อย</h3>
+          <span class="text-[11px] text-slate-500">แยกสถิติครบทุกกลุ่มงานและหัวข้อย่อยที่พบปัญหาในเดือนนี้</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-y border-slate-200">
+                <th class="py-2.5 px-3 font-bold">กลุ่มงานหลัก</th>
+                <th class="py-2.5 px-3 font-bold">หมวดหมู่ย่อย</th>
+                <th class="py-2.5 px-2 text-right font-bold">แจ้งในเดือน</th>
+                <th class="py-2.5 px-2 text-right font-bold text-indigo-700">ข้ามเดือนมา</th>
+                <th class="py-2.5 px-2 text-right font-bold text-emerald-700">ซ่อมสำเร็จ</th>
+                <th class="py-2.5 px-2 text-right font-bold text-rose-700">ยังไม่สำเร็จ</th>
+                <th class="py-2.5 px-2 text-right font-bold text-slate-500">ยกเลิก</th>
+              </tr>
+            </thead>
+            <tbody id="categoryStatsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ส่วนที่ 4: รายละเอียดงานซ่อมแบบแยกกลุ่มชัดเจน                         -->
+      <!-- =================================================================== -->
+      <div id="detailsSectionWrapper" class="space-y-6">
+
+        <!-- 4.1 ส่วนรายละเอียด: งานซ่อมที่ข้ามเดือนมา (Cross-Month Jobs) -->
+        <section class="print-section bg-white rounded-3xl border-2 border-indigo-200 shadow-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0">A</span>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-indigo-950">รายละเอียดงานซ่อมที่ "ข้ามเดือน" (ยกยอดจากเดือนก่อน &amp; งานเดือนนี้ที่เลยสิ้นเดือน)</h3>
+                <p id="crossMonthSubtitle" class="text-xs text-indigo-700">งานที่แจ้งก่อนวันที่ 1 ของเดือนนี้แล้วยังค้าง/มาปิดในเดือนนี้ รวมถึงงานเดือนนี้ที่เลยวันสิ้นเดือน</p>
+              </div>
+            </div>
+            <span id="crossMonthCountBadge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">0 รายการ</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-indigo-50/80 text-indigo-950 border-y border-indigo-200">
+                  <th class="py-2.5 px-2 font-bold w-8 text-center">#</th>
+                  <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">วัน-เวลาที่แจ้ง</th>
+                  <th class="py-2.5 px-2 font-bold whitespace-nowrap">ประเภทข้ามเดือน</th>
+                  <th class="py-2.5 px-2 font-bold whitespace-nowrap">ระดับความเร่งด่วน</th>
+                  <th class="py-2.5 px-2.5 font-bold">กลุ่มงานหลัก / หมวดหมู่ย่อย</th>
+                  <th class="py-2.5 px-2.5 font-bold">ทีมผู้รับผิดชอบ (Routing)</th>
+                  <th class="py-2.5 px-2.5 font-bold">รายละเอียดงานซ่อม</th>
+                  <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">สถานะงาน / อัปเดต</th>
+                </tr>
+              </thead>
+              <tbody id="crossMonthTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4.2 ส่วนรายละเอียด: งานซ่อมที่ "ซ่อมสำเร็จ" (Completed Jobs) -->
+        <section class="print-section bg-white rounded-3xl border border-emerald-200 shadow-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-emerald-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">B</span>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-emerald-950">รายละเอียดงานซ่อมที่ "ซ่อมสำเร็จ" (Completed)</h3>
+                <p class="text-xs text-emerald-700">รวมทั้งงานที่แจ้งและปิดจบภายในเดือนนี้ และงานข้ามเดือนที่ปิดจบได้ในเดือนนี้ (ระบุป้ายแยกชัดเจน)</p>
+              </div>
+            </div>
+            <span id="completedCountBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">0 รายการ</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-emerald-50/80 text-emerald-950 border-y border-emerald-200">
+                  <th class="py-2.5 px-2 font-bold w-8 text-center">#</th>
+                  <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">วัน-เวลาที่แจ้ง</th>
+                  <th class="py-2.5 px-2 font-bold whitespace-nowrap">ระดับความเร่งด่วน</th>
+                  <th class="py-2.5 px-2.5 font-bold">กลุ่มงานหลัก / หมวดหมู่ย่อย</th>
+                  <th class="py-2.5 px-2.5 font-bold">ทีมผู้รับผิดชอบ (Routing)</th>
+                  <th class="py-2.5 px-2.5 font-bold">รายละเอียดงานซ่อม</th>
+                  <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">สถานะงาน / วันปิดงาน</th>
+                </tr>
+              </thead>
+              <tbody id="completedTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4.3 ส่วนรายละเอียด: งานซ่อมที่ "ยังไม่สำเร็จ" (Incomplete / Pending Jobs) -->
+        <section class="print-section bg-white rounded-3xl border border-rose-200 shadow-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-rose-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-xs shrink-0">C</span>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-rose-950">รายละเอียดงานซ่อมที่ "ยังไม่สำเร็จ / ค้างดำเนินการ" (Incomplete)</h3>
+                <p class="text-xs text-rose-700">รายการที่อยู่ระหว่างรอดำเนินการ กำลังดำเนินการ หรือรออะไหล่/ผู้รับเหมา (รวมงานค้างสะสมจากเดือนก่อนหน้า)</p>
+              </div>
+            </div>
+            <span id="incompleteCountBadge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">0 รายการ</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-rose-50/80 text-rose-950 border-y border-rose-200">
+                  <th class="py-2.5 px-2 font-bold w-8 text-center">#</th>
+                  <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">วัน-เวลาที่แจ้ง</th>
+                  <th class="py-2.5 px-2 font-bold whitespace-nowrap">ระดับความเร่งด่วน</th>
+                  <th class="py-2.5 px-2.5 font-bold">กลุ่มงานหลัก / หมวดหมู่ย่อย</th>
+                  <th class="py-2.5 px-2.5 font-bold">ทีมผู้รับผิดชอบ (Routing)</th>
+                  <th class="py-2.5 px-2.5 font-bold">รายละเอียดงานซ่อม</th>
+                  <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">สถานะงาน / ระยะเวลาค้าง</th>
+                </tr>
+              </thead>
+              <tbody id="incompleteTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4.4 ส่วนรายละเอียด: รายการที่ยกเลิก (Cancelled Jobs) -->
+        <section id="cancelledSection" class="print-section bg-white rounded-3xl border border-slate-200 shadow-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-xs shrink-0">D</span>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-800">รายการที่ถูกยกเลิกในเดือนนี้ (Cancelled)</h3>
+                <p class="text-xs text-slate-500">แยกแสดงท้ายรายงานเพื่อความโปร่งใสของข้อมูล (ไม่นับรวมในอัตราความสำเร็จของทีมช่าง)</p>
+              </div>
+            </div>
+            <span id="cancelledCountBadge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 รายการ</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-y border-slate-200">
+                  <th class="py-2.5 px-2 font-bold w-8 text-center">#</th>
+                  <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">วัน-เวลาที่แจ้ง</th>
+                  <th class="py-2.5 px-2 font-bold whitespace-nowrap">ระดับความเร่งด่วน</th>
+                  <th class="py-2.5 px-2.5 font-bold">กลุ่มงานหลัก / หมวดหมู่ย่อย</th>
+                  <th class="py-2.5 px-2.5 font-bold">ทีมผู้รับผิดชอบ (Routing)</th>
+                  <th class="py-2.5 px-2.5 font-bold">รายละเอียดงานซ่อม</th>
+                  <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">สถานะงาน / วันที่ยกเลิก</th>
+                </tr>
+              </thead>
+              <tbody id="cancelledTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ส่วนลงนามท้ายรายงาน (แสดงเฉพาะเวลาพิมพ์ / PDF) -->
+      <section class="hidden print-only pt-8">
+        <div class="grid grid-cols-3 gap-6 text-center text-xs text-slate-700">
+          <div class="space-y-8">
+            <div class="font-semibold">ผู้จัดทำรายงาน</div>
+            <div class="border-b border-dotted border-slate-400 mx-4"></div>
+            <div>( ........................................ )<br>วันที่ ........ / ........ / ............</div>
+          </div>
+          <div class="space-y-8">
+            <div class="font-semibold">ผู้ตรวจสอบ / ผู้จัดการอาคาร</div>
+            <div class="border-b border-dotted border-slate-400 mx-4"></div>
+            <div>( ........................................ )<br>วันที่ ........ / ........ / ............</div>
+          </div>
+          <div class="space-y-8">
+            <div class="font-semibold">ผู้รับทราบ / คณะกรรมการนิติบุคคล</div>
+            <div class="border-b border-dotted border-slate-400 mx-4"></div>
+            <div>( ........................................ )<br>วันที่ ........ / ........ / ............</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer บนหน้าจอ (ซ่อนเมื่อพิมพ์) -->
+    <footer class="bg-white border-t border-slate-200 py-3.5 px-4 text-center text-xs text-slate-500 no-print">
+      Chateau In Town Pinklao — ระบบสถิติและรายงานงานซ่อมรายเดือน (ST.html) • ข้อมูลตรงจาก Google Sheets (Tickets)
+    </footer>
+  </div>
+
+  <!-- Toast แจ้งเตือน -->
+  <div id="toastContainer" class="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
+
+  <!-- ======================================================================= -->
+  <!-- 3. JavaScript Logic สำหรับคำนวณสถิติรายเดือน งานข้ามเดือน และการพิมพ์      -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * ตั้งค่าระบบ (เชื่อมต่อ Web App URL เดียวกับระบบหลัก)
+     */
+    const APP_CONFIG = {
+      projectName: 'Chateau In Town Pinklao',
+      targetSheetName: 'Tickets',
+      scriptUrl: 'https://script.google.com/macros/s/AKfycbyfIQHN98PaD6p84-THS8CmTxavWY6U4UbIhGNlxvca45TYghVcBhL5Xrq2IpvEkZEa8Q/exec'
+    };
+
+    const STORAGE_KEYS = {
+      CUSTOM_URL: 'condocare_custom_script_url',
+      SESSION_PASSCODE: 'condocare_st_passcode_v1'
+    };
+
+    const THAI_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
+    const THAI_MONTHS_SHORT = [
+      'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+      'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+    ];
+
+    const STATUS_LIST = [
+      'รอดำเนินการ',
+      'กำลังดำเนินการ',
+      'รออะไหล่/ผู้รับเหมา',
+      'เสร็จสิ้น',
+      'ยกเลิก'
+    ];
+
+    const state = {
+      passcode: '',
+      sheetName: 'Tickets',
+      rawTickets: [],
+      selectedYear: new Date().getFullYear(),
+      selectedMonth: new Date().getMonth(), // 0 - 11
+      lastAnalysis: null
+    };
+
+    function getScriptUrl() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.CUSTOM_URL);
+        if (saved && saved.startsWith('https://script.google.com/')) return saved.trim();
+      } catch (_) {}
+      return APP_CONFIG.scriptUrl.trim();
+    }
+
+    /**
+     * ระบบสื่อสารกับ Google Apps Script (fetch + JSONP fallback ไร้ปัญหา CORS)
+     */
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 9000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function gasJsonp(params = {}, timeoutMs = 10000) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__condocareStCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const query = new URLSearchParams({ ...params, callback: cbName });
+        const script = document.createElement('script');
+        script.async = true;
+
+        const cleanup = () => {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error('ไม่สามารถเชื่อมต่อ Google Apps Script ได้ กรุณาตรวจสอบสิทธิ์ Deploy')); };
+        const timer = setTimeout(() => { cleanup(); reject(new Error('หมดเวลาเชื่อมต่อ Google Apps Script กรุณาลองใหม่')); }, timeoutMs);
+
+        const baseUrl = getScriptUrl();
+        script.src = baseUrl + (baseUrl.includes('?') ? '&' : '?') + query.toString();
+        document.head.appendChild(script);
+      });
+    }
+
+    async function gasGet(params = {}) {
+      const baseUrl = getScriptUrl();
+      const qs = new URLSearchParams(params).toString();
+      const fullUrl = qs ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}${qs}` : baseUrl;
+      try {
+        const res = await fetchWithTimeout(fullUrl, { method: 'GET', redirect: 'follow', credentials: 'omit' }, 8000);
+        return JSON.parse(await res.text());
+      } catch (_) {
+        return await gasJsonp(params, 9000);
+      }
+    }
+
+    async function gasPost(payload) {
+      try {
+        const res = await fetchWithTimeout(getScriptUrl(), {
+          method: 'POST',
+          redirect: 'follow',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }, 10000);
+        return JSON.parse(await res.text());
+      } catch (_) {
+        return await gasJsonp(payload, 9000);
+      }
+    }
+
+    /**
+     * ดึงข้อมูลจากชีต Tickets:
+     * พยายามเรียก action "stats_tickets" ก่อน (หากอัปเดต Code.gs ให้ล็อกชีตชื่อ Tickets โดยเฉพาะ)
+     * หากยังใช้ Code.gs เดิม จะสลับมาใช้ action "admin_list" ให้อัตโนมัติเพื่อให้ใช้งานได้ทันที
+     */
+    async function fetchTicketsFromSheet(passcode) {
+      try {
+        const strictRes = await gasGet({
+          action: 'stats_tickets',
+          sheetName: APP_CONFIG.targetSheetName,
+          passcode
+        });
+        if (strictRes && (strictRes.status === 'success' || strictRes.status === 'unauthorized')) {
+          return strictRes;
+        }
+      } catch (_) {}
+
+      return await gasPost({ action: 'admin_list', passcode });
+    }
+
+    /**
+     * แปลงข้อความวัน-เวลาจาก Google Sheets ให้เป็น Date Object อย่างแม่นยำ
+     * รองรับทั้ง "2026-12-16 14:30:00", "16/12/2026 14:30", ปี พ.ศ. (2569) และรูปแบบเดือนภาษาไทย
+     */
+    function parseSheetDate(raw) {
+      if (!raw) return null;
+      if (raw instanceof Date && !isNaN(raw.getTime())) return raw;
+      const str = String(raw).trim();
+      if (!str || str === '-') return null;
+
+      // 1. รูปแบบมาตรฐาน YYYY-MM-DD[ HH:mm[:ss]]
+      let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+      if (m) {
+        let year = Number(m[1]);
+        if (year > 2400) year -= 543;
+        return new Date(year, Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+      }
+
+      // 2. รูปแบบ DD/MM/YYYY[ HH:mm[:ss]]
+      m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+      if (m) {
+        let year = Number(m[3]);
+        if (year > 2400) year -= 543;
+        return new Date(year, Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+      }
+
+      // 3. รูปแบบเดือนภาษาไทย เช่น "16 ธ.ค. 2569 14:30" หรือ "16 ธันวาคม 2569 เวลา 14:30 น."
+      for (let idx = 0; idx < 12; idx++) {
+        if (str.includes(THAI_MONTHS[idx]) || str.includes(THAI_MONTHS_SHORT[idx])) {
+          const dayMatch = str.match(/(\d{1,2})/);
+          const yearMatch = str.match(/(\d{4})/);
+          const timeMatch = str.match(/(\d{1,2}):(\d{2})/);
+          if (dayMatch && yearMatch) {
+            let year = Number(yearMatch[1]);
+            if (year > 2400) year -= 543;
+            return new Date(
+              year,
+              idx,
+              Number(dayMatch[1]),
+              timeMatch ? Number(timeMatch[1]) : 0,
+              timeMatch ? Number(timeMatch[2]) : 0,
+              0
+            );
+          }
+        }
+      }
+
+      // 4. Fallback มาตรฐานของ JavaScript
+      const parsed = new Date(str);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function formatThaiDateTime(dateObj, fallbackText) {
+      if (!dateObj || isNaN(dateObj.getTime())) return fallbackText || '-';
+      const d = dateObj.getDate();
+      const m = THAI_MONTHS_SHORT[dateObj.getMonth()];
+      const y = dateObj.getFullYear() + 543;
+      const hh = String(dateObj.getHours()).padStart(2, '0');
+      const mm = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${d} ${m} ${y} ${hh}:${mm}`;
+    }
+
+    function formatThaiDateOnly(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return '-';
+      return `${dateObj.getDate()} ${THAI_MONTHS_SHORT[dateObj.getMonth()]} ${dateObj.getFullYear() + 543}`;
+    }
+
+    function normalizePriorityGroup(label) {
+      const l = String(label || '');
+      if (l.includes('ฉุกเฉิน')) return 'ฉุกเฉิน (Emergency)';
+      if (l.includes('ด่วน')) return 'ด่วน (High)';
+      return 'ปกติ (Normal)';
+    }
+
+    function isTicketCompleted(t) {
+      return String(t.ticketStatus || '').includes('เสร็จ');
+    }
+
+    function isTicketCancelled(t) {
+      return String(t.ticketStatus || '').includes('ยกเลิก');
+    }
+
+    function isTicketIncomplete(t) {
+      return !isTicketCompleted(t) && !isTicketCancelled(t);
+    }
+
+    function diffDays(fromDate, toDate) {
+      if (!fromDate || !toDate) return 0;
+      const ms = toDate.getTime() - fromDate.getTime();
+      return Math.max(0, Math.floor(ms / (1000 * 60 * 60 * 24)));
+    }
+
+    /**
+     * =========================================================================
+     * หัวใจหลักของการคำนวณสถิติรายเดือนและงานซ่อมที่ข้ามเดือนมา
+     * กฎการนับเดือน: วันที่ 1 เวลา 00:00:00 ถึงวันสิ้นเดือน (28/29/30/31) เวลา 23:59:59
+     * หากเลยวันสิ้นเดือนถือว่า "ข้ามเดือน"
+     * =========================================================================
+     */
+    function analyzeMonthData(tickets, year, month) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthStart = new Date(year, month, 1, 0, 0, 0, 0);
+      const monthEnd = new Date(year, month, daysInMonth, 23, 59, 59, 999);
+      const now = new Date();
+      const isPastMonth = now.getTime() > monthEnd.getTime();
+
+      // ตัวกรองเสริมบนหน้าจอ
+      const q = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
+      const prFilter = document.getElementById('filterPriority').value;
+      const teamFilter = document.getElementById('filterTeam').value;
+
+      const filteredAll = tickets.filter(t => {
+        if (prFilter !== 'all' && !String(t.priorityLabel || '').includes(prFilter)) return false;
+        if (teamFilter !== 'all' && String(t.routingTeam || '-') !== teamFilter) return false;
+        if (q) {
+          const hay = [
+            t.ticketId, t.createdAt, t.priorityLabel, t.categoryName,
+            t.subCategory, t.routingTeam, t.ticketStatus, t.details,
+            t.building, t.unit, t.location, t.adminReply
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const newInMonth = [];          // แจ้งใหม่ในวันที่ 1 - สิ้นเดือน
+      const carriedInFromPrev = [];   // งานซ่อมที่ยกยอดข้ามเดือนมาจากเดือนก่อนหน้า (แจ้งก่อนวันที่ 1)
+      const spilledOverNext = [];     // งานแจ้งในเดือนนี้ที่เลยสิ้นเดือน (30/31) ข้ามไปเดือนถัดไป
+
+      const completedList = [];       // รายละเอียดงานซ่อมสำเร็จ (รวมปิดงานในเดือน + ปิดงานข้ามเดือน)
+      const incompleteList = [];      // รายละเอียดงานซ่อมที่ยังไม่สำเร็จ (รวมเดือนนี้ + ยกยอดค้าง)
+      const crossMonthList = [];      // รายละเอียดงานข้ามเดือนทั้งหมด (ทั้งยกยอดมา + เลยสิ้นเดือนไป)
+      const cancelledList = [];       // รายการยกเลิกในเดือนนี้
+
+      filteredAll.forEach(raw => {
+        const created = parseSheetDate(raw.createdAt);
+        if (!created) return;
+
+        const updated = parseSheetDate(raw.updatedAt) || created;
+        const done = isTicketCompleted(raw);
+        const cancelled = isTicketCancelled(raw);
+        const incomplete = !done && !cancelled;
+
+        // กรณีที่ 1: งานที่แจ้งใหม่ภายในเดือนนี้ (วันที่ 1 - วันสิ้นเดือน 28/29/30/31)
+        if (created >= monthStart && created <= monthEnd) {
+          const item = {
+            ...raw,
+            _createdDate: created,
+            _updatedDate: updated,
+            _originType: 'new_in_month',
+            _crossMonthType: '',
+            _crossMonthLabel: '',
+            _durationDays: diffDays(created, done ? updated : (isPastMonth ? now : now))
+          };
+
+          newInMonth.push(item);
+
+          if (cancelled) {
+            cancelledList.push(item);
+          } else if (done) {
+            if (updated > monthEnd) {
+              // แจ้งในเดือนนี้ แต่ปิดงานหลังวันที่ 30/31 ถือว่าซ่อมเสร็จข้ามเดือน
+              item._crossMonthType = 'spilled_completed';
+              item._crossMonthLabel = `แจ้งในเดือนนี้ • เสร็จข้ามเดือน (${formatThaiDateOnly(updated)})`;
+              spilledOverNext.push(item);
+              crossMonthList.push(item);
+            } else {
+              item._crossMonthLabel = 'สำเร็จภายในเดือน';
+            }
+            completedList.push(item);
+          } else if (incomplete) {
+            if (isPastMonth) {
+              // พ้นวันสิ้นเดือน (30/31) แล้วยังไม่เสร็จ ถือว่าค้างข้ามเดือน
+              item._crossMonthType = 'spilled_incomplete';
+              item._crossMonthLabel = `แจ้งในเดือนนี้ • เลยสิ้นเดือนยังไม่เสร็จ (ค้าง ${diffDays(created, now)} วัน)`;
+              spilledOverNext.push(item);
+              crossMonthList.push(item);
+            }
+            incompleteList.push(item);
+          }
+          return;
+        }
+
+        // กรณีที่ 2: งานที่แจ้งก่อนวันที่ 1 ของเดือนนี้ (ยกยอดข้ามเดือนมา)
+        if (created < monthStart) {
+          // หากยกเลิกไปแล้วก่อนเริ่มเดือนนี้ ไม่นำมานับเป็นงานค้างข้ามเดือน
+          if (cancelled) return;
+
+          // ยังเปิดงานค้างอยู่เมื่อเข้าสู่วันที่ 1 ของเดือนนี้:
+          // (ก) ยังไม่เสร็จจนถึงปัจจุบัน หรือ (ข) ปิดงานเสร็จตั้งแต่วันที่ 1 ของเดือนนี้เป็นต้นไป
+          if (incomplete || (done && updated >= monthStart)) {
+            const item = {
+              ...raw,
+              _createdDate: created,
+              _updatedDate: updated,
+              _originType: 'carried_in',
+              _durationDays: diffDays(created, done ? updated : now)
+            };
+
+            carriedInFromPrev.push(item);
+
+            if (done && updated >= monthStart && updated <= monthEnd) {
+              item._crossMonthType = 'carried_completed_in_month';
+              item._crossMonthLabel = `ยกยอดข้ามเดือนมา • ซ่อมสำเร็จในเดือนนี้ (${formatThaiDateOnly(updated)})`;
+              completedList.push(item);
+              crossMonthList.push(item);
+            } else if (done && updated > monthEnd) {
+              item._crossMonthType = 'carried_completed_later';
+              item._crossMonthLabel = `ยกยอดข้ามเดือนมา • ค้างข้ามไปปิดเดือนถัดไป (${formatThaiDateOnly(updated)})`;
+              incompleteList.push(item);
+              crossMonthList.push(item);
+            } else {
+              item._crossMonthType = 'carried_still_incomplete';
+              item._crossMonthLabel = `ยกยอดข้ามเดือนมา • ยังไม่สำเร็จ (ค้างรวม ${diffDays(created, now)} วัน)`;
+              incompleteList.push(item);
+              crossMonthList.push(item);
+            }
+          }
+        }
+      });
+
+      // เรียงลำดับวันที่แจ้งจากเก่าไปใหม่ หรือล่าสุดขึ้นบน (ในตารางรายละเอียดเรียงตามวัน-เวลาที่แจ้ง)
+      const sortByDateAsc = (a, b) => (a._createdDate?.getTime() || 0) - (b._createdDate?.getTime() || 0);
+      completedList.sort(sortByDateAsc);
+      incompleteList.sort(sortByDateAsc);
+      crossMonthList.sort(sortByDateAsc);
+      cancelledList.sort(sortByDateAsc);
+
+      // รวมงานที่อยู่ในความรับผิดชอบของเดือนนี้ทั้งหมด (แจ้งใหม่ + ยกยอดข้ามเดือนมา)
+      const activeWorkload = [...newInMonth, ...carriedInFromPrev];
+
+      // คำนวณตัวเลข KPI
+      const newCount = newInMonth.length;
+      const newDoneInMonth = newInMonth.filter(t => isTicketCompleted(t) && t._updatedDate <= monthEnd).length;
+      const newDoneSpilled = newInMonth.filter(t => isTicketCompleted(t) && t._updatedDate > monthEnd).length;
+      const carriedDoneInMonth = carriedInFromPrev.filter(t => isTicketCompleted(t) && t._updatedDate <= monthEnd).length;
+
+      const totalCompleted = completedList.length;
+      const totalIncomplete = incompleteList.length;
+      const totalCancelled = cancelledList.length;
+
+      const nonCancelledDenominator = totalCompleted + totalIncomplete;
+      const completionRate = nonCancelledDenominator > 0
+        ? Math.round((totalCompleted / nonCancelledDenominator) * 1000) / 10
+        : 0;
+
+      // ตารางสรุปแยกตามหัวข้อทั้ง 6 ด้าน
+      const priorityGroups = ['ฉุกเฉิน (Emergency)', 'ด่วน (High)', 'ปกติ (Normal)'];
+      const priorityMap = {};
+      priorityGroups.forEach(p => {
+        priorityMap[p] = { name: p, newCount: 0, carriedIn: 0, completed: 0, incomplete: 0, cancelled: 0 };
+      });
+
+      const statusMap = {};
+      STATUS_LIST.forEach(st => {
+        statusMap[st] = { name: st, newCount: 0, carriedIn: 0, total: 0 };
+      });
+
+      const teamMap = {};
+      const catSubMap = {};
+
+      activeWorkload.forEach(t => {
+        const isCarried = t._originType === 'carried_in';
+        const done = isTicketCompleted(t) && !(isCarried && t._updatedDate > monthEnd);
+        const cancelled = isTicketCancelled(t);
+        const incomplete = !done && !cancelled;
+
+        // 1. ระดับความเร่งด่วน
+        const pKey = normalizePriorityGroup(t.priorityLabel);
+        if (!priorityMap[pKey]) priorityMap[pKey] = { name: pKey, newCount: 0, carriedIn: 0, completed: 0, incomplete: 0, cancelled: 0 };
+        if (isCarried) priorityMap[pKey].carriedIn++; else priorityMap[pKey].newCount++;
+        if (cancelled) priorityMap[pKey].cancelled++;
+        else if (done) priorityMap[pKey].completed++;
+        else priorityMap[pKey].incomplete++;
+
+        // 2. สถานะงาน
+        const rawSt = String(t.ticketStatus || 'รอดำเนินการ').trim();
+        const stKey = STATUS_LIST.includes(rawSt) ? rawSt : (rawSt.includes('ยกเลิก') ? 'ยกเลิก' : (rawSt || 'รอดำเนินการ'));
+        if (!statusMap[stKey]) statusMap[stKey] = { name: stKey, newCount: 0, carriedIn: 0, total: 0 };
+        if (isCarried) statusMap[stKey].carriedIn++; else statusMap[stKey].newCount++;
+        statusMap[stKey].total++;
+
+        // 3. ทีมผู้รับผิดชอบ (Routing)
+        const teamKey = String(t.routingTeam || 'ไม่ระบุทีม').trim() || 'ไม่ระบุทีม';
+        if (!teamMap[teamKey]) {
+          teamMap[teamKey] = { name: teamKey, newCount: 0, carriedIn: 0, completed: 0, incomplete: 0, cancelled: 0 };
+        }
+        if (isCarried) teamMap[teamKey].carriedIn++; else teamMap[teamKey].newCount++;
+        if (cancelled) teamMap[teamKey].cancelled++;
+        else if (done) teamMap[teamKey].completed++;
+        else teamMap[teamKey].incomplete++;
+
+        // 4. กลุ่มงานหลัก + หมวดหมู่ย่อย
+        const catName = String(t.categoryName || 'ไม่ระบุกลุ่มงาน').trim() || 'ไม่ระบุกลุ่มงาน';
+        const subName = String(t.subCategory || 'ไม่ระบุหัวข้อย่อย').trim() || 'ไม่ระบุหัวข้อย่อย';
+        const csKey = `${catName}|||${subName}`;
+        if (!catSubMap[csKey]) {
+          catSubMap[csKey] = { categoryName: catName, subCategory: subName, newCount: 0, carriedIn: 0, completed: 0, incomplete: 0, cancelled: 0 };
+        }
+        if (isCarried) catSubMap[csKey].carriedIn++; else catSubMap[csKey].newCount++;
+        if (cancelled) catSubMap[csKey].cancelled++;
+        else if (done) catSubMap[csKey].completed++;
+        else catSubMap[csKey].incomplete++;
+      });
+
+      // ข้อมูลแนวโน้มทั้ง 12 เดือนของปีที่เลือก
+      const yearlyMonths = Array.from({ length: 12 }, (_, mIdx) => ({
+        month: mIdx,
+        total: 0,
+        completed: 0,
+        incomplete: 0,
+        cancelled: 0
+      }));
+
+      filteredAll.forEach(raw => {
+        const created = parseSheetDate(raw.createdAt);
+        if (!created || created.getFullYear() !== year) return;
+        const mBucket = yearlyMonths[created.getMonth()];
+        mBucket.total++;
+        if (isTicketCancelled(raw)) mBucket.cancelled++;
+        else if (isTicketCompleted(raw)) mBucket.completed++;
+        else mBucket.incomplete++;
+      });
+
+      return {
+        year,
+        month,
+        daysInMonth,
+        monthStart,
+        monthEnd,
+        isPastMonth,
+        counts: {
+          newCount,
+          carriedInCount: carriedInFromPrev.length,
+          spilledOverCount: spilledOverNext.length,
+          crossMonthTotal: crossMonthList.length,
+          newDoneInMonth,
+          newDoneSpilled,
+          carriedDoneInMonth,
+          totalCompleted,
+          totalIncomplete,
+          totalCancelled,
+          totalWorkload: activeWorkload.length,
+          completionRate
+        },
+        priorityStats: Object.values(priorityMap),
+        statusStats: Object.values(statusMap),
+        teamStats: Object.values(teamMap).sort((a, b) => (b.newCount + b.carriedIn) - (a.newCount + a.carriedIn)),
+        categoryStats: Object.values(catSubMap).sort((a, b) => {
+          const cmpCat = a.categoryName.localeCompare(b.categoryName, 'th');
+          if (cmpCat !== 0) return cmpCat;
+          return (b.newCount + b.carriedIn) - (a.newCount + a.carriedIn);
+        }),
+        yearlyMonths,
+        lists: {
+          crossMonthList,
+          completedList,
+          incompleteList,
+          cancelledList
+        }
+      };
+    }
+
+    /**
+     * =========================================================================
+     * การแสดงผลรายงานบนหน้าจอ
+     * =========================================================================
+     */
+    function renderReport() {
+      const data = analyzeMonthData(state.rawTickets, state.selectedYear, state.selectedMonth);
+      state.lastAnalysis = data;
+
+      const buddhistYear = data.year + 543;
+      const monthName = THAI_MONTHS[data.month];
+
+      // อัปเดตหัวรายงานและชื่อเอกสารสำหรับ PDF
+      document.title = `รายงานสถิติงานซ่อม_${monthName}_${buddhistYear}_${APP_CONFIG.projectName}`;
+      document.getElementById('reportMainTitle').textContent = `รายงานสถิติและรายละเอียดงานแจ้งซ่อม ประจำเดือน${monthName} พ.ศ. ${buddhistYear}`;
+      document.getElementById('reportDateRange').textContent =
+        `รอบการนับข้อมูล: วันที่ 1 – ${data.daysInMonth} ${monthName} ${buddhistYear} (นับวันที่ 1 ถึงวันสิ้นเดือน หากเลยวันที่ ${data.daysInMonth} ถือว่าข้ามเดือน)`;
+      document.getElementById('reportSheetName').textContent = state.sheetName || APP_CONFIG.targetSheetName;
+      document.getElementById('sheetSourceBadge').textContent = `ชีต: ${state.sheetName || APP_CONFIG.targetSheetName}`;
+      document.getElementById('reportGeneratedAt').textContent = formatThaiDateTime(new Date());
+      document.getElementById('yearlyChartYear').textContent = `พ.ศ. ${buddhistYear}`;
+
+      // แสดงหมายเหตุหากผู้ใช้เปิดตัวกรองอยู่
+      const filterNotes = [];
+      const q = document.getElementById('filterSearch').value.trim();
+      const pr = document.getElementById('filterPriority').value;
+      const tm = document.getElementById('filterTeam').value;
+      if (q) filterNotes.push(`คำค้น: "${q}"`);
+      if (pr !== 'all') filterNotes.push(`ความเร่งด่วน: ${pr}`);
+      if (tm !== 'all') filterNotes.push(`ทีม: ${tm}`);
+      const noteEl = document.getElementById('reportActiveFilterNote');
+      if (filterNotes.length) {
+        noteEl.textContent = `ตัวกรองที่ใช้งาน: ${filterNotes.join(' | ')}`;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      renderKpiCards(data);
+      renderYearlyChart(data);
+      renderPriorityTable(data);
+      renderStatusTable(data);
+      renderTeamTable(data);
+      renderCategoryTable(data);
+      renderDetailedTables(data);
+      togglePrintOptions();
+    }
+
+    function renderKpiCards(data) {
+      const c = data.counts;
+      const cards = [
+        {
+          title: 'ยอดแจ้งใหม่ในเดือนนี้',
+          value: c.newCount,
+          sub: `วันที่ 1 – ${data.daysInMonth} ${THAI_MONTHS_SHORT[data.month]} • รวมดูแล ${c.totalWorkload} เคส`,
+          cls: 'bg-white border-slate-200 text-slate-900',
+          valCls: 'text-slate-900'
+        },
+        {
+          title: 'ซ่อมสำเร็จ (Completed)',
+          value: c.totalCompleted,
+          sub: `ในเดือน ${c.newDoneInMonth} • ข้ามเดือนปิดได้ ${c.carriedDoneInMonth + c.newDoneSpilled} (${c.completionRate}%)`,
+          cls: 'bg-emerald-50/70 border-emerald-200 text-emerald-900',
+          valCls: 'text-emerald-700'
+        },
+        {
+          title: 'ยังไม่สำเร็จ / ค้างดำเนินการ',
+          value: c.totalIncomplete,
+          sub: `รอ/กำลังทำ/รออะไหล่ (รวมค้างสะสม)`,
+          cls: 'bg-rose-50/70 border-rose-200 text-rose-900',
+          valCls: 'text-rose-700'
+        },
+        {
+          title: 'งานซ่อมที่ข้ามเดือนมา',
+          value: c.crossMonthTotal,
+          sub: `ยกยอดจากเดือนก่อน ${c.carriedInCount} • เลยสิ้นเดือน ${c.spilledOverCount}`,
+          cls: 'bg-indigo-50/80 border-indigo-200 text-indigo-950',
+          valCls: 'text-indigo-700'
+        },
+        {
+          title: 'ยกเลิกการแจ้ง',
+          value: c.totalCancelled,
+          sub: `ไม่นับรวมในอัตราความสำเร็จ`,
+          cls: 'bg-slate-50 border-slate-200 text-slate-700',
+          valCls: 'text-slate-600'
+        }
+      ];
+
+      document.getElementById('kpiSummaryGrid').innerHTML = cards.map(card => `
+        <div class="print-card rounded-2xl border p-4 shadow-card flex flex-col justify-between gap-2 ${card.cls}">
+          <div class="text-xs font-bold opacity-85">${card.title}</div>
+          <div class="text-2xl sm:text-3xl font-bold tracking-tight ${card.valCls}">${card.value}</div>
+          <div class="text-[11px] opacity-80 leading-snug">${card.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderYearlyChart(data) {
+      const container = document.getElementById('yearlyChartContainer');
+      const maxVal = Math.max(1, ...data.yearlyMonths.map(m => m.total));
+
+      container.innerHTML = data.yearlyMonths.map(m => {
+        const isCurrent = m.month === data.month;
+        const totalPct = Math.round((m.total / maxVal) * 100);
+        const donePct = m.total > 0 ? Math.round((m.completed / m.total) * 100) : 0;
+        const incPct = m.total > 0 ? Math.round((m.incomplete / m.total) * 100) : 0;
+        const canPct = Math.max(0, 100 - donePct - incPct);
+
+        return `
+          <button type="button" onclick="selectMonthDirect(${m.month})"
+            title="${THAI_MONTHS[m.month]}: ทั้งหมด ${m.total} (สำเร็จ ${m.completed}, ยังไม่สำเร็จ ${m.incomplete}, ยกเลิก ${m.cancelled})"
+            class="group flex flex-col items-center gap-1.5 p-1.5 rounded-xl transition cursor-pointer ${
+              isCurrent ? 'bg-brand-50 ring-2 ring-brand-500' : 'hover:bg-slate-50'
+            }">
+            <span class="text-[10px] font-bold ${isCurrent ? 'text-brand-800' : 'text-slate-600'}">${m.total}</span>
+            <div class="w-full h-24 bg-slate-100 rounded-lg flex flex-col justify-end overflow-hidden p-0.5">
+              ${m.total > 0 ? `
+                <div class="w-full flex flex-col justify-end rounded-md overflow-hidden" style="height: ${Math.max(10, totalPct)}%">
+                  ${canPct > 0 ? `<div class="w-full bg-slate-300" style="height:${canPct}%"></div>` : ''}
+                  ${incPct > 0 ? `<div class="w-full bg-amber-400" style="height:${incPct}%"></div>` : ''}
+                  ${donePct > 0 ? `<div class="w-full bg-emerald-500" style="height:${donePct}%"></div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+            <span class="text-[10px] font-semibold ${isCurrent ? 'text-brand-800 font-bold' : 'text-slate-500'}">${THAI_MONTHS_SHORT[m.month]}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPriorityTable(data) {
+      const body = document.getElementById('priorityStatsBody');
+      const rows = data.priorityStats;
+      const totals = rows.reduce((acc, r) => ({
+        newCount: acc.newCount + r.newCount,
+        carriedIn: acc.carriedIn + r.carriedIn,
+        completed: acc.completed + r.completed,
+        incomplete: acc.incomplete + r.incomplete,
+        cancelled: acc.cancelled + r.cancelled
+      }), { newCount: 0, carriedIn: 0, completed: 0, incomplete: 0, cancelled: 0 });
+
+      body.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-2.5 px-3 font-semibold">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] border ${getPriorityBadgeClass(r.name)}">${escapeHtml(r.name)}</span>
+          </td>
+          <td class="py-2.5 px-2 text-right font-mono font-semibold">${r.newCount}</td>
+          <td class="py-2.5 px-2 text-right font-mono font-semibold text-indigo-700">${r.carriedIn}</td>
+          <td class="py-2.5 px-2 text-right font-mono font-semibold text-emerald-700">${r.completed}</td>
+          <td class="py-2.5 px-2 text-right font-mono font-semibold text-rose-700">${r.incomplete}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-slate-500">${r.cancelled}</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-slate-50 font-bold border-t-2 border-slate-200">
+          <td class="py-2.5 px-3">รวมทั้งหมด</td>
+          <td class="py-2.5 px-2 text-right font-mono">${totals.newCount}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-indigo-700">${totals.carriedIn}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-emerald-700">${totals.completed}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-rose-700">${totals.incomplete}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-slate-500">${totals.cancelled}</td>
+        </tr>
+      `;
+    }
+
+    function renderStatusTable(data) {
+      const body = document.getElementById('statusStatsBody');
+      const rows = data.statusStats;
+      const grandTotal = rows.reduce((sum, r) => sum + r.total, 0);
+
+      body.innerHTML = rows.map(r => {
+        const pct = grandTotal > 0 ? Math.round((r.total / grandTotal) * 1000) / 10 : 0;
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2.5 px-3 font-semibold">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] border ${getStatusBadgeClass(r.name)}">${escapeHtml(r.name)}</span>
+            </td>
+            <td class="py-2.5 px-2 text-right font-mono font-semibold">${r.newCount}</td>
+            <td class="py-2.5 px-2 text-right font-mono font-semibold text-indigo-700">${r.carriedIn}</td>
+            <td class="py-2.5 px-2 text-right font-mono font-bold text-slate-900">${r.total}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-600">${pct}%</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="bg-slate-50 font-bold border-t-2 border-slate-200">
+          <td class="py-2.5 px-3">รวมทั้งหมด</td>
+          <td class="py-2.5 px-2 text-right font-mono">${data.counts.newCount}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-indigo-700">${data.counts.carriedInCount}</td>
+          <td class="py-2.5 px-2 text-right font-mono">${grandTotal}</td>
+          <td class="py-2.5 px-3 text-right font-mono">100%</td>
+        </tr>
+      `;
+    }
+
+    function renderTeamTable(data) {
+      const body = document.getElementById('teamStatsBody');
+      const rows = data.teamStats;
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่มีข้อมูลงานซ่อมในเดือนที่เลือก</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => {
+        const denom = r.completed + r.incomplete;
+        const rate = denom > 0 ? Math.round((r.completed / denom) * 1000) / 10 : 0;
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+            <td class="py-2.5 px-2 text-right font-mono">${r.newCount}</td>
+            <td class="py-2.5 px-2 text-right font-mono text-indigo-700 font-semibold">${r.carriedIn}</td>
+            <td class="py-2.5 px-2 text-right font-mono text-emerald-700 font-semibold">${r.completed}</td>
+            <td class="py-2.5 px-2 text-right font-mono text-rose-700 font-semibold">${r.incomplete}</td>
+            <td class="py-2.5 px-2 text-right font-mono text-slate-500">${r.cancelled}</td>
+            <td class="py-2.5 px-3 text-right">
+              <div class="inline-flex items-center gap-2">
+                <div class="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden hidden sm:block">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width:${rate}%"></div>
+                </div>
+                <span class="font-mono font-bold ${rate >= 80 ? 'text-emerald-700' : (rate >= 50 ? 'text-amber-700' : 'text-rose-700')}">${rate}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryTable(data) {
+      const body = document.getElementById('categoryStatsBody');
+      const rows = data.categoryStats;
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่มีข้อมูลกลุ่มงานหลักและหมวดหมู่ย่อยในเดือนที่เลือก</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(r.categoryName)}</td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(r.subCategory)}</td>
+          <td class="py-2.5 px-2 text-right font-mono">${r.newCount}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-indigo-700 font-semibold">${r.carriedIn}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-emerald-700 font-semibold">${r.completed}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-rose-700 font-semibold">${r.incomplete}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-slate-500">${r.cancelled}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDetailedTables(data) {
+      const { crossMonthList, completedList, incompleteList, cancelledList } = data.lists;
+
+      document.getElementById('crossMonthCountBadge').textContent = `${crossMonthList.length} รายการ`;
+      document.getElementById('completedCountBadge').textContent = `${completedList.length} รายการ`;
+      document.getElementById('incompleteCountBadge').textContent = `${incompleteList.length} รายการ`;
+      document.getElementById('cancelledCountBadge').textContent = `${cancelledList.length} รายการ`;
+
+      // A. ตารางงานข้ามเดือน
+      const cmBody = document.getElementById('crossMonthTableBody');
+      if (!crossMonthList.length) {
+        cmBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">ไม่มีรายการงานซ่อมที่ข้ามเดือนในรอบเดือนนี้</td></tr>`;
+      } else {
+        cmBody.innerHTML = crossMonthList.map((t, idx) => {
+          const isCarried = t._originType === 'carried_in';
+          const typeBadge = isCarried
+            ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">ยกยอดจากเดือนก่อน</span>`
+            : `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">เลยสิ้นเดือนนี้</span>`;
+          return `
+            <tr class="hover:bg-indigo-50/30 align-top">
+              <td class="py-2.5 px-2 text-center font-mono text-slate-500">${idx + 1}</td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
+                <div class="font-semibold text-slate-900">${escapeHtml(formatThaiDateTime(t._createdDate, t.createdAt))}</div>
+                <div class="text-[10px] font-mono text-slate-500">${escapeHtml(t.ticketId)}</div>
+              </td>
+              <td class="py-2.5 px-2">
+                ${typeBadge}
+                <div class="text-[10px] text-indigo-800 mt-1 leading-snug">${escapeHtml(t._crossMonthLabel)}</div>
+              </td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getPriorityBadgeClass(t.priorityLabel)}">${escapeHtml(t.priorityLabel)}</span>
+              </td>
+              <td class="py-2.5 px-2.5">
+                <div class="font-semibold text-slate-900">${escapeHtml(t.categoryName)}</div>
+                <div class="text-[11px] text-brand-700">${escapeHtml(t.subCategory)}</div>
+              </td>
+              <td class="py-2.5 px-2.5 text-slate-700">${escapeHtml(t.routingTeam)}</td>
+              <td class="py-2.5 px-2.5">
+                <div class="text-slate-800 leading-snug">${escapeHtml(t.details)}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(t.building)} ห้อง ${escapeHtml(t.unit)} (${escapeHtml(t.location)})</div>
+              </td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(t.ticketStatus)}">${escapeHtml(t.ticketStatus)}</span>
+                <div class="text-[10px] text-slate-500 mt-1">ใช้เวลา/ค้าง: ${t._durationDays} วัน</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // B. ตารางงานซ่อมสำเร็จ
+      const compBody = document.getElementById('completedTableBody');
+      if (!completedList.length) {
+        compBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">ยังไม่มีรายการที่ซ่อมสำเร็จในเดือนนี้</td></tr>`;
+      } else {
+        compBody.innerHTML = completedList.map((t, idx) => {
+          const isCross = Boolean(t._crossMonthType);
+          return `
+            <tr class="hover:bg-emerald-50/30 align-top">
+              <td class="py-2.5 px-2 text-center font-mono text-slate-500">${idx + 1}</td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
+                <div class="font-semibold text-slate-900">${escapeHtml(formatThaiDateTime(t._createdDate, t.createdAt))}</div>
+                <div class="text-[10px] font-mono text-slate-500">${escapeHtml(t.ticketId)}</div>
+              </td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getPriorityBadgeClass(t.priorityLabel)}">${escapeHtml(t.priorityLabel)}</span>
+              </td>
+              <td class="py-2.5 px-2.5">
+                <div class="font-semibold text-slate-900">${escapeHtml(t.categoryName)}</div>
+                <div class="text-[11px] text-brand-700">${escapeHtml(t.subCategory)}</div>
+              </td>
+              <td class="py-2.5 px-2.5 text-slate-700">${escapeHtml(t.routingTeam)}</td>
+              <td class="py-2.5 px-2.5">
+                <div class="text-slate-800 leading-snug">${escapeHtml(t.details)}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(t.building)} ห้อง ${escapeHtml(t.unit)} (${escapeHtml(t.location)})</div>
+                ${t.adminReply ? `<div class="text-[10px] text-emerald-800 mt-0.5"><strong>บันทึกปิดงาน:</strong> ${escapeHtml(t.adminReply)}</div>` : ''}
+              </td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(t.ticketStatus)}">${escapeHtml(t.ticketStatus)}</span>
+                <div class="text-[10px] text-slate-600 mt-1">ปิดงาน: ${escapeHtml(formatThaiDateOnly(t._updatedDate))}</div>
+                ${isCross ? `<div class="text-[10px] font-semibold text-indigo-700 mt-0.5">${t._originType === 'carried_in' ? '★ ข้ามเดือนมา' : '★ เสร็จข้ามเดือน'}</div>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // C. ตารางงานยังไม่สำเร็จ
+      const incBody = document.getElementById('incompleteTableBody');
+      if (!incompleteList.length) {
+        incBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-emerald-700 font-medium">ไม่มีรายการค้างดำเนินการในเดือนนี้</td></tr>`;
+      } else {
+        incBody.innerHTML = incompleteList.map((t, idx) => {
+          const isCarried = t._originType === 'carried_in';
+          const isSpilled = t._crossMonthType === 'spilled_incomplete';
+          return `
+            <tr class="hover:bg-rose-50/30 align-top">
+              <td class="py-2.5 px-2 text-center font-mono text-slate-500">${idx + 1}</td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
+                <div class="font-semibold text-slate-900">${escapeHtml(formatThaiDateTime(t._createdDate, t.createdAt))}</div>
+                <div class="text-[10px] font-mono text-slate-500">${escapeHtml(t.ticketId)}</div>
+              </td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getPriorityBadgeClass(t.priorityLabel)}">${escapeHtml(t.priorityLabel)}</span>
+              </td>
+              <td class="py-2.5 px-2.5">
+                <div class="font-semibold text-slate-900">${escapeHtml(t.categoryName)}</div>
+                <div class="text-[11px] text-brand-700">${escapeHtml(t.subCategory)}</div>
+              </td>
+              <td class="py-2.5 px-2.5 text-slate-700">${escapeHtml(t.routingTeam)}</td>
+              <td class="py-2.5 px-2.5">
+                <div class="text-slate-800 leading-snug">${escapeHtml(t.details)}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(t.building)} ห้อง ${escapeHtml(t.unit)} (${escapeHtml(t.location)})</div>
+                ${t.adminReply ? `<div class="text-[10px] text-slate-600 mt-0.5"><strong>อัปเดตล่าสุด:</strong> ${escapeHtml(t.adminReply)}</div>` : ''}
+              </td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(t.ticketStatus)}">${escapeHtml(t.ticketStatus)}</span>
+                <div class="text-[10px] text-rose-700 font-semibold mt-1">ค้างมาแล้ว ${t._durationDays} วัน</div>
+                ${isCarried ? `<div class="text-[10px] font-bold text-indigo-700">★ ยกยอดข้ามเดือนมา</div>` : (isSpilled ? `<div class="text-[10px] font-bold text-amber-700">★ เลยสิ้นเดือนแล้ว</div>` : '')}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // D. ตารางรายการที่ยกเลิก
+      const canBody = document.getElementById('cancelledTableBody');
+      if (!cancelledList.length) {
+        canBody.innerHTML = `<tr><td colspan="7" class="py-5 text-center text-slate-400">ไม่มีรายการที่ถูกยกเลิกในเดือนนี้</td></tr>`;
+      } else {
+        canBody.innerHTML = cancelledList.map((t, idx) => `
+          <tr class="hover:bg-slate-50/70 align-top text-slate-600">
+            <td class="py-2.5 px-2 text-center font-mono text-slate-400">${idx + 1}</td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap">
+              <div class="font-medium">${escapeHtml(formatThaiDateTime(t._createdDate, t.createdAt))}</div>
+              <div class="text-[10px] font-mono text-slate-400">${escapeHtml(t.ticketId)}</div>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] border ${getPriorityBadgeClass(t.priorityLabel)}">${escapeHtml(t.priorityLabel)}</span>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <div class="font-medium">${escapeHtml(t.categoryName)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(t.subCategory)}</div>
+            </td>
+            <td class="py-2.5 px-2.5">${escapeHtml(t.routingTeam)}</td>
+            <td class="py-2.5 px-2.5">
+              <div class="leading-snug">${escapeHtml(t.details)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(t.building)} ห้อง ${escapeHtml(t.unit)}</div>
+            </td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-slate-100 text-slate-600 border-slate-300">ยกเลิก</span>
+              <div class="text-[10px] text-slate-500 mt-1">${escapeHtml(t.cancelledAt || formatThaiDateOnly(t._updatedDate))}</div>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    /**
+     * ตัวเลือกเสริมการแสดงผล / การพิมพ์
+     */
+    function togglePrintOptions() {
+      const showYearly = document.getElementById('optIncludeYearly').checked;
+      const showCancelled = document.getElementById('optIncludeCancelled').checked;
+      const breakDetails = document.getElementById('optPageBreakDetails').checked;
+
+      document.getElementById('yearlyTrendSection').classList.toggle('hidden', !showYearly);
+      document.getElementById('cancelledSection').classList.toggle('hidden', !showCancelled);
+      document.getElementById('detailsSectionWrapper').classList.toggle('print-break-before', breakDetails);
+    }
+
+    function printMonthlyReport() {
+      window.print();
+    }
+
+    /**
+     * ส่งออกไฟล์ CSV (รองรับภาษาไทยใน Excel ด้วย UTF-8 BOM)
+     */
+    function exportMonthlyCsv() {
+      if (!state.lastAnalysis) return;
+      const d = state.lastAnalysis;
+      const buddhistYear = d.year + 543;
+      const monthName = THAI_MONTHS[d.month];
+
+      const allRows = [
+        ...d.lists.completedList.map(t => ({ group: 'ซ่อมสำเร็จ', t })),
+        ...d.lists.incompleteList.map(t => ({ group: 'ยังไม่สำเร็จ', t })),
+        ...d.lists.cancelledList.map(t => ({ group: 'ยกเลิก', t }))
+      ];
+
+      const csvHeaders = [
+        'กลุ่มรายงาน',
+        'รหัสอ้างอิง',
+        'วัน-เวลาที่แจ้ง',
+        'ระดับความเร่งด่วน',
+        'กลุ่มงานหลัก',
+        'หมวดหมู่ย่อย',
+        'ทีมผู้รับผิดชอบ (Routing)',
+        'สถานะงาน',
+        'สถานะการข้ามเดือน',
+        'รายละเอียดงานซ่อม',
+        'ชั้น / ห้อง / บริเวณ',
+        'อัปเดตล่าสุด'
+      ];
+
+      const escCsv = (val) => '"' + String(val || '').replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
+      const lines = [csvHeaders.map(escCsv).join(',')];
+
+      allRows.forEach(({ group, t }) => {
+        lines.push([
+          group,
+          t.ticketId,
+          t.createdAt,
+          t.priorityLabel,
+          t.categoryName,
+          t.subCategory,
+          t.routingTeam,
+          t.ticketStatus,
+          t._crossMonthLabel || 'ภายในเดือน',
+          t.details,
+          `${t.building} ห้อง ${t.unit} (${t.location})`,
+          t.updatedAt
+        ].map(escCsv).join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ST_Report_${d.year}-${String(d.month + 1).padStart(2, '0')}_${monthName}_${buddhistYear}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV ประจำเดือนเรียบร้อยแล้ว', 'success');
+    }
+
+    /**
+     * ตัวควบคุมช่วงเดือนและตัวกรอง
+     */
+    function populatePeriodSelectors() {
+      const mSel = document.getElementById('monthSelect');
+      mSel.innerHTML = THAI_MONTHS.map((name, idx) =>
+        `<option value="${idx}">${name}</option>`
+      ).join('');
+
+      const yearsSet = new Set([new Date().getFullYear()]);
+      state.rawTickets.forEach(t => {
+        const dt = parseSheetDate(t.createdAt);
+        if (dt) yearsSet.add(dt.getFullYear());
+      });
+      const minY = Math.min(...yearsSet) - 1;
+      const maxY = Math.max(...yearsSet) + 1;
+
+      const ySel = document.getElementById('yearSelect');
+      const yOpts = [];
+      for (let y = maxY; y >= minY; y--) {
+        yOpts.push(`<option value="${y}">พ.ศ. ${y + 543}</option>`);
+      }
+      ySel.innerHTML = yOpts.join('');
+
+      mSel.value = String(state.selectedMonth);
+      ySel.value = String(state.selectedYear);
+    }
+
+    function populateTeamFilter() {
+      const teams = Array.from(new Set(state.rawTickets.map(t => String(t.routingTeam || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'th'));
+      const sel = document.getElementById('filterTeam');
+      const currentVal = sel.value;
+      sel.innerHTML = '<option value="all">ทีมรับผิดชอบทั้งหมด</option>' +
+        teams.map(tm => `<option value="${escapeAttr(tm)}">${escapeHtml(tm)}</option>`).join('');
+      if (teams.includes(currentVal)) sel.value = currentVal;
+    }
+
+    function onPeriodChanged() {
+      state.selectedMonth = Number(document.getElementById('monthSelect').value);
+      state.selectedYear = Number(document.getElementById('yearSelect').value);
+      renderReport();
+    }
+
+    function shiftMonth(delta) {
+      const d = new Date(state.selectedYear, state.selectedMonth + delta, 1);
+      state.selectedYear = d.getFullYear();
+      state.selectedMonth = d.getMonth();
+      populatePeriodSelectors();
+      renderReport();
+    }
+
+    function selectMonthDirect(monthIdx) {
+      state.selectedMonth = monthIdx;
+      document.getElementById('monthSelect').value = String(monthIdx);
+      renderReport();
+    }
+
+    function jumpToCurrentMonth() {
+      const now = new Date();
+      state.selectedYear = now.getFullYear();
+      state.selectedMonth = now.getMonth();
+      populatePeriodSelectors();
+      renderReport();
+    }
+
+    function resetFilters() {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterPriority').value = 'all';
+      document.getElementById('filterTeam').value = 'all';
+      renderReport();
+    }
+
+    /**
+     * การเข้าสู่ระบบและโหลดข้อมูลจาก Google Sheets (Tickets)
+     */
+    async function loadDashboardWithPasscode(passcode, notify = false) {
+      const res = await fetchTicketsFromSheet(passcode);
+      if (res && res.status === 'success') {
+        state.passcode = passcode;
+        state.sheetName = res.sheetName || APP_CONFIG.targetSheetName;
+        state.rawTickets = res.tickets || [];
+
+        try { sessionStorage.setItem(STORAGE_KEYS.SESSION_PASSCODE, passcode); } catch (_) {}
+
+        document.getElementById('authGateView').classList.add('hidden');
+        document.getElementById('reportAppView').classList.remove('hidden');
+
+        populatePeriodSelectors();
+        populateTeamFilter();
+        renderReport();
+
+        if (notify) {
+          showToast(`โหลดข้อมูลล่าสุดจากชีต ${state.sheetName} สำเร็จ (${state.rawTickets.length} รายการ)`, 'success');
+        }
+        return { ok: true };
+      }
+      return { ok: false, message: (res && res.message) || 'รหัสผ่านไม่ถูกต้อง หรือไม่สามารถดึงข้อมูลได้' };
+    }
+
+    async function refreshData(notify = true) {
+      if (!state.passcode) return;
+      if (notify) showToast('กำลังอัปเดตข้อมูลล่าสุดจากชีต Tickets...', 'info');
+      try {
+        const result = await loadDashboardWithPasscode(state.passcode, notify);
+        if (!result.ok) showToast(result.message, 'error');
+      } catch (err) {
+        showToast(err.message || 'ไม่สามารถดึงข้อมูลล่าสุดได้', 'error');
+      }
+    }
+
+    function logoutStats() {
+      state.passcode = '';
+      state.rawTickets = [];
+      try { sessionStorage.removeItem(STORAGE_KEYS.SESSION_PASSCODE); } catch (_) {}
+      document.getElementById('passcodeInput').value = '';
+      document.getElementById('reportAppView').classList.add('hidden');
+      document.getElementById('authGateView').classList.remove('hidden');
+      showToast('ออกจากระบบรายงานสถิติแล้ว', 'info');
+    }
+
+    async function checkBackendConnection() {
+      const el = document.getElementById('authConnStatus');
+      try {
+        const res = await gasGet({});
+        if (res && res.status === 'ok') {
+          el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-700 font-semibold">เชื่อมต่อ Google Sheets พร้อมใช้งาน</span>';
+        } else {
+          throw new Error('error');
+        }
+      } catch (_) {
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span class="text-amber-700 font-semibold">ตรวจสอบการเชื่อมต่อไม่สำเร็จ</span>';
+      }
+    }
+
+    function getStatusBadgeClass(status) {
+      const s = String(status || '');
+      if (s.includes('เสร็จ')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (s.includes('กำลัง') || s.includes('รออะไหล่')) return 'bg-sky-50 text-sky-700 border-sky-200';
+      if (s.includes('ยกเลิก')) return 'bg-slate-100 text-slate-600 border-slate-300';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
+    }
+
+    function getPriorityBadgeClass(label) {
+      const l = String(label || '');
+      if (l.includes('ฉุกเฉิน')) return 'bg-rose-100 text-rose-700 border-rose-200';
+      if (l.includes('ด่วน')) return 'bg-amber-100 text-amber-800 border-amber-200';
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorClass = type === 'success' ? 'bg-emerald-700 text-white' : (type === 'error' ? 'bg-rose-700 text-white' : 'bg-slate-900 text-white');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-medium transition-all duration-300 ${colorClass}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    /**
+     * เริ่มต้นการทำงานของหน้า ST.html
+     */
+    document.addEventListener('DOMContentLoaded', async () => {
+      checkBackendConnection();
+
+      document.getElementById('authForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('passcodeInput').value.trim();
+        const errEl = document.getElementById('authError');
+        const btn = document.getElementById('authSubmitBtn');
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'กำลังตรวจสอบสิทธิ์และดึงข้อมูล...';
+
+        try {
+          const result = await loadDashboardWithPasscode(code, true);
+          if (!result.ok) {
+            errEl.textContent = result.message;
+            errEl.classList.remove('hidden');
+          }
+        } catch (err) {
+          errEl.textContent = err.message || 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้';
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'เข้าสู่หน้ารายงานสถิติ';
+        }
+      });
+
+      // หากเคยยืนยันรหัสไว้ในเซสชันเดียวกันให้เปิดหน้ารายงานอัตโนมัติ
+      try {
+        const savedPass = sessionStorage.getItem(STORAGE_KEYS.SESSION_PASSCODE);
+        if (savedPass) {
+          const res = await loadDashboardWithPasscode(savedPass, false);
+          if (!res.ok) sessionStorage.removeItem(STORAGE_KEYS.SESSION_PASSCODE);
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
