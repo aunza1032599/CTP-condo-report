@@ -1039,30 +1039,20 @@
         <img id="photoLightboxImg" src="" alt="รูปภาพหลักฐาน" onclick="toggleLightboxZoom()"
           class="hidden max-w-full max-h-[68vh] object-contain rounded-xl shadow-lg cursor-zoom-in transition-all duration-200 select-none">
 
-        <!-- กรณีต้องแสดงผ่าน Google Drive Preview Iframe สำรอง -->
-        <iframe id="photoLightboxIframe" src="about:blank" title="ตัวอย่างรูปภาพจาก Google Drive" allow="autoplay"
-          class="hidden w-full h-[65vh] rounded-xl bg-white border-0"></iframe>
-
         <!-- กรณีโหลดรูปไม่สำเร็จ -->
         <div id="photoLightboxError" class="hidden text-center text-slate-200 space-y-2 py-8 px-4 max-w-md">
-          <p class="text-sm font-bold text-rose-300">ไม่สามารถแสดงตัวอย่างรูปภาพในหน้านี้ได้</p>
-          <p class="text-xs text-slate-400">กรุณาตรวจสอบสิทธิ์การแชร์โฟลเดอร์ Google Drive หรือกดปุ่มเปิดดูในแท็บใหม่ด้านล่าง</p>
+          <p class="text-sm font-bold text-rose-300">ไม่สามารถโหลดรูปภาพหลักฐานได้ในขณะนี้</p>
+          <p class="text-xs text-slate-400">กรุณาลองกดเปิดดูใหม่อีกครั้ง หรือแจ้งเจ้าหน้าที่ตรวจสอบไฟล์ภาพ</p>
         </div>
       </div>
 
       <!-- ส่วนท้ายป๊อปอัป -->
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <span id="photoLightboxHint" class="text-[11px] text-slate-500">แตะที่รูปภาพเพื่อขยาย / ย่อขนาด</span>
-        <div class="flex items-center gap-2">
-          <a id="photoLightboxOpenLink" href="#" target="_blank" rel="noopener noreferrer"
-            class="px-3.5 py-2 rounded-xl bg-white hover:bg-brand-50 border border-slate-300 text-slate-700 hover:text-brand-800 text-xs font-bold transition inline-flex items-center gap-1">
-            <span>เปิดใน Google Drive ↗</span>
-          </a>
-          <button type="button" onclick="closePhotoLightbox()"
-            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-brand-800 text-white text-xs font-bold transition cursor-pointer">
-            ปิด
-          </button>
-        </div>
+        <button type="button" onclick="closePhotoLightbox()"
+          class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-brand-800 text-white text-xs font-bold transition cursor-pointer">
+          ปิด
+        </button>
       </div>
     </div>
   </div>
@@ -3110,16 +3100,12 @@
       const modal = document.getElementById('photoLightboxModal');
       const loader = document.getElementById('photoLightboxLoader');
       const img = document.getElementById('photoLightboxImg');
-      const iframe = document.getElementById('photoLightboxIframe');
       const errBox = document.getElementById('photoLightboxError');
       const hint = document.getElementById('photoLightboxHint');
-      const openLink = document.getElementById('photoLightboxOpenLink');
       const subtitle = document.getElementById('photoLightboxSubtitle');
 
       const seq = ++_lightboxRequestSeq;
       subtitle.textContent = ticketId ? `รหัสอ้างอิง: ${ticketId}` : 'ภาพประกอบคำร้องเรียน';
-      openLink.href = photoUrl || '#';
-      openLink.classList.toggle('hidden', !photoUrl || photoUrl.startsWith('data:'));
 
       // รีเซ็ตสถานะก่อนโหลดภาพใหม่
       loader.classList.remove('hidden');
@@ -3130,8 +3116,6 @@
       img.onload = null;
       img.onerror = null;
       img.src = '';
-      iframe.classList.add('hidden');
-      iframe.src = 'about:blank';
       errBox.classList.add('hidden');
       hint.textContent = 'แตะที่รูปภาพเพื่อขยาย / ย่อขนาด';
 
@@ -3142,34 +3126,24 @@
         if (seq !== _lightboxRequestSeq) return;
         loader.classList.add('hidden');
         errBox.classList.add('hidden');
-        iframe.classList.add('hidden');
         img.classList.remove('hidden');
       };
 
-      const showIframeFallback = (fileId) => {
+      const showImageError = () => {
         if (seq !== _lightboxRequestSeq) return;
-        if (fileId) {
-          loader.classList.add('hidden');
-          img.classList.add('hidden');
-          errBox.classList.add('hidden');
-          iframe.src = `https://drive.google.com/file/d/${fileId}/preview`;
-          iframe.classList.remove('hidden');
-          hint.textContent = 'แสดงตัวอย่างผ่าน Google Drive Preview';
-        } else {
-          loader.classList.add('hidden');
-          errBox.classList.remove('hidden');
-        }
+        loader.classList.add('hidden');
+        img.classList.add('hidden');
+        errBox.classList.remove('hidden');
       };
 
       if (!photoUrl) {
-        loader.classList.add('hidden');
-        errBox.classList.remove('hidden');
+        showImageError();
         return;
       }
 
       if (photoUrl.startsWith('data:image/')) {
         img.onload = showImageSuccess;
-        img.onerror = () => { loader.classList.add('hidden'); errBox.classList.remove('hidden'); };
+        img.onerror = showImageError;
         img.src = photoUrl;
         return;
       }
@@ -3193,23 +3167,20 @@
           return;
         }
 
-        // Fallback สำรอง: ดึงข้อมูลรูปภาพผ่าน Google Apps Script โดยตรง (แสดงภาพได้แม้โฟลเดอร์ไม่ได้เปิดแชร์สาธารณะ)
+        // ดึงข้อมูลรูปภาพผ่าน Google Apps Script โดยตรงเพื่อแสดงในหน้าเว็บโดยไม่ต้องออกไป Google Drive
         if (fileId) {
           try {
             const res = await gasGet({ action: 'get_photo', fileId });
             if (seq !== _lightboxRequestSeq) return;
             if (res && res.status === 'success' && res.dataUrl) {
               img.onload = showImageSuccess;
-              img.onerror = () => showIframeFallback(fileId);
+              img.onerror = showImageError;
               img.src = res.dataUrl;
               return;
             }
           } catch (_) {}
-          showIframeFallback(fileId);
-        } else {
-          loader.classList.add('hidden');
-          errBox.classList.remove('hidden');
         }
+        showImageError();
       };
 
       tryNextSource();
@@ -3232,9 +3203,7 @@
     function closePhotoLightbox() {
       _lightboxRequestSeq++;
       const modal = document.getElementById('photoLightboxModal');
-      const iframe = document.getElementById('photoLightboxIframe');
       modal.classList.add('hidden');
-      iframe.src = 'about:blank';
       // ปลดล็อก scroll เฉพาะกรณีที่ไม่ได้เปิด Wizard Modal ค้างอยู่
       const wizard = document.getElementById('reportWizardModal');
       if (!wizard || wizard.classList.contains('hidden')) {
