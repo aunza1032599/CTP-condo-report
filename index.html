@@ -123,14 +123,42 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
     <!-- แถบแจ้งเตือนหากเชื่อมต่อ Google Apps Script ไม่ได้ -->
-    <div id="backendWarningBox" class="hidden mb-5 rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-900 space-y-1.5 animate-fade-up">
-      <div class="font-bold flex items-center gap-2 text-rose-700">
-        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-        <span id="backendWarningTitle">ไม่สามารถเชื่อมต่อ Google Apps Script ได้</span>
+    <div id="backendWarningBox" class="hidden mb-5 rounded-2xl bg-rose-50 border border-rose-200 p-4 sm:p-5 text-xs sm:text-sm text-rose-900 space-y-3 animate-fade-up">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="font-bold flex items-center gap-2 text-rose-700">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span id="backendWarningTitle">ไม่สามารถเชื่อมต่อ Google Apps Script ได้</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="testScriptUrlLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold transition">
+            เปิดลิงก์ Apps Script ทดสอบ ↗
+          </a>
+          <button type="button" onclick="checkBackendHealth()"
+            class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition cursor-pointer">
+            ลองเชื่อมต่ออีกครั้ง
+          </button>
+        </div>
       </div>
       <p id="backendWarningDetail" class="text-rose-800 leading-relaxed"></p>
+      <div class="rounded-xl bg-white/80 border border-rose-200/80 p-3 text-xs text-slate-700 space-y-1">
+        <div class="font-bold text-slate-900">วิธีตรวจสอบสาเหตุ "Failed to fetch" ใน 30 วินาที:</div>
+        <ol class="list-decimal list-inside space-y-1">
+          <li>คลิกปุ่ม <strong>"เปิดลิงก์ Apps Script ทดสอบ ↗"</strong> ด้านบน — ถ้าเชื่อมต่อถูกต้องต้องขึ้นข้อความ JSON ที่มีคำว่า <code class="bg-slate-100 px-1 rounded font-mono">"status":"ok"</code></li>
+          <li>หากเปิดแล้วเจอหน้าให้ล็อกอิน Google หรือข้อความ <code class="bg-slate-100 px-1 rounded font-mono">Script function not found: doGet</code> ให้กลับไปที่ Apps Script แล้วกด <strong>ทำให้ใช้งานได้ (Deploy) &gt; จัดการการทำให้ใช้งานได้ &gt; รูปดินสอ (Edit)</strong></li>
+          <li>เปลี่ยนช่องเวอร์ชันเป็น <strong>"เวอร์ชันใหม่ (New version)"</strong>, ดำเนินการในฐานะ <strong>"ฉัน (Me)"</strong>, ผู้ที่มีสิทธิ์เข้าถึง <strong>"ทุกคน (Anyone)"</strong> แล้วกด Deploy</li>
+        </ol>
+      </div>
+      <div class="pt-1 flex flex-col sm:flex-row gap-2">
+        <input type="url" id="customScriptUrlInput" placeholder="หากคุณสร้าง Deploy ใหม่แล้วได้ URL ใหม่ สามารถวางลิงก์ /exec ที่นี่เพื่อทดสอบทันที..."
+          class="flex-1 px-3 py-2 rounded-xl border border-rose-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <button type="button" onclick="applyCustomScriptUrl()"
+          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-brand-800 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+          ใช้ลิงก์นี้ทดสอบ
+        </button>
+      </div>
     </div>
 
     <!-- ===================================================================== -->
@@ -595,220 +623,10 @@
   <footer class="bg-white border-t border-slate-200/80 mt-auto">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <p>© <span id="footerYear"></span> <span id="footerProjectName">CondoCare Residence</span> — ระบบบริหารจัดการเรื่องร้องเรียนและซ่อมบำรุง</p>
-      <p>ขับเคลื่อนด้วย GitHub Pages + Google Apps Script</p>
-    </div>
-  </footer>
-
-  <!-- ======================================================================= -->
-  <!-- 4. หน้าต่างสรุปผลหลังส่งเรื่องสำเร็จ (Success Receipt Modal)                 -->
-  <!-- ======================================================================= -->
-  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-up">
-      <div class="bg-gradient-to-r from-emerald-600 to-brand-700 p-6 text-white text-center space-y-2">
-        <div class="w-14 h-14 rounded-full bg-white/20 mx-auto flex items-center justify-center ring-4 ring-white/10">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-          </svg>
-        </div>
-        <h3 class="text-lg font-bold">รับเรื่องร้องเรียนเรียบร้อยแล้ว</h3>
-        <p id="receiptSubtitle" class="text-xs text-emerald-100">ระบบได้บันทึกข้อมูลลง Google Sheets เรียบร้อยแล้ว</p>
-      </div>
-      <div class="p-6 space-y-4">
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center space-y-1">
-          <div class="text-xs text-slate-500">รหัสอ้างอิงสำหรับติดตามงาน (Ticket ID)</div>
-          <div class="flex items-center justify-center gap-2">
-            <span id="receiptTicketId" class="text-xl font-bold tracking-wider text-slate-900 font-mono">CMP-000000-0000</span>
-            <button type="button" onclick="copyCurrentTicketId()" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600 transition cursor-pointer" title="คัดลอกรหัส">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div id="receiptSummaryRows" class="text-xs sm:text-sm space-y-2 text-slate-700"></div>
-        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-          <button type="button" onclick="closeReceiptAndTrack()" class="flex-1 py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition cursor-pointer">
-            ไปหน้าติดตามสถานะ
-          </button>
-          <button type="button" onclick="closeReceiptModal()" class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
-            แจ้งเรื่องใหม่
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- 5. หน้าต่างแก้ไขสถานะและตอบกลับคำร้องเรียนสำหรับแอดมิน (Admin Edit Modal)   -->
-  <!-- ======================================================================= -->
-  <div id="adminEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-up">
-      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm sm:text-base font-bold">ปรับปรุงสถานะและตอบกลับคำร้องเรียน</h3>
-          <p id="adminModalMeta" class="text-xs text-slate-300 font-mono mt-0.5"></p>
-        </div>
-        <button type="button" onclick="closeAdminEditModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xl leading-none cursor-pointer">&times;</button>
-      </div>
-      <form id="adminEditForm" class="p-6 space-y-4">
-        <div id="adminModalSummary" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-700 space-y-1"></div>
-        <div>
-          <label for="adminModalStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">เปลี่ยนสถานะการดำเนินงาน</label>
-          <select id="adminModalStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <option value="รอดำเนินการ">รอดำเนินการ</option>
-            <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
-            <option value="รออะไหล่/ผู้รับเหมา">รออะไหล่/ผู้รับเหมา</option>
-            <option value="เสร็จสิ้น">เสร็จสิ้น</option>
-            <option value="ยกเลิก">ยกเลิก</option>
-          </select>
-        </div>
-        <div>
-          <label for="adminModalReply" class="block text-xs font-semibold text-slate-700 mb-1.5">ข้อความตอบกลับถึงลูกบ้าน</label>
-          <div class="flex flex-wrap gap-1.5 mb-2">
-            <button type="button" onclick="applyQuickAdminReply('รับเรื่องเรียบร้อยแล้ว ฝ่ายช่างกำลังเข้าตรวจสอบพื้นที่ครับ')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer transition">+ ช่างกำลังเข้าตรวจ</button>
-            <button type="button" onclick="applyQuickAdminReply('อยู่ระหว่างดำเนินการจัดหาอะไหล่/ประสานผู้รับเหมา จะแจ้งความคืบหน้าให้ทราบครับ')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer transition">+ รออะไหล่</button>
-            <button type="button" onclick="applyQuickAdminReply('ดำเนินการแก้ไขเรียบร้อยแล้วครับ ขอบคุณที่แจ้งให้ทางนิติบุคคลทราบครับ')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[11px] font-medium text-emerald-700 cursor-pointer transition">+ แก้ไขเสร็จสิ้น</button>
-          </div>
-          <textarea id="adminModalReply" rows="4" placeholder="พิมพ์ข้อความอัปเดตหรือตอบกลับให้ลูกบ้านเห็นในหน้าติดตามสถานะ..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeAdminEditModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">ยกเลิก</button>
-          <button type="submit" id="adminSaveBtn" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-60">บันทึกสถานะและคำตอบกลับ</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- 6. Toast แจ้งเตือนมุมขวาล่าง                                              -->
-  <!-- ======================================================================= -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
-
-  <!-- ======================================================================= -->
-  <!-- 7. JavaScript หลักของหน้าเว็บ (GitHub Pages Frontend)                    -->
-  <!-- ======================================================================= -->
-  <script>
-    const APP_CONFIG = {
-      projectName: 'CondoCare Residence',
-      emergencyPhone: '02-000-0000',
-      scriptUrl: 'https://script.google.com/macros/s/AKfycbyfIQHN98PaD6p84-THS8CmTxavWY6U4UbIhGNlxvca45TYghVcBhL5Xrq2IpvEkZEa8Q/exec'
+    const STORAGE_KEYS = {
+      TICKETS: 'condocare_tickets_v2',
+      CUSTOM_URL: 'condocare_custom_script_url'
     };
-
-    const CATEGORIES = [
-      {
-        id: 'building',
-        code: '01',
-        name: 'งานซ่อมบำรุงและโครงสร้างอาคาร',
-        enName: 'Building & Maintenance',
-        routingTeam: 'ฝ่ายช่างอาคารและวิศวกรรม',
-        accentClass: 'bg-sky-50 text-sky-700 border-sky-200',
-        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
-        subCategories: [
-          { name: 'ระบบไฟฟ้าและแสงสว่าง', chips: ['ไฟทางเดินดับ', 'ไฟกระพริบ', 'ปลั๊กไฟชำรุด', 'ไฟดับทั้งชั้น (ฉุกเฉิน)'] },
-          { name: 'ระบบประปาและสุขาภิบาล', chips: ['น้ำรั่วซึม', 'ท่อตัน', 'น้ำไม่ไหล', 'ปัญหากลิ่นย้อนจากท่อ', 'ท่อน้ำแตก (ฉุกเฉิน)'] },
-          { name: 'โครงสร้างและสถาปัตยกรรม', chips: ['ผนังร้าว', 'สีหลุดร่อน', 'กระเบื้องระเบิด', 'ประตู/หน้าต่างฝืด', 'น้ำรั่วขอบหน้าต่างเวลาฝนตก'] },
-          { name: 'ระบบลิฟต์และเครื่องกล', chips: ['ลิฟต์ค้าง (ฉุกเฉิน)', 'ลิฟต์มีเสียงดังผิดปกติ', 'ระบบปรับอากาศส่วนกลางไม่เย็น'] }
-        ]
-      },
-      {
-        id: 'facilities',
-        code: '02',
-        name: 'พื้นที่ส่วนกลางและสิ่งอำนวยความสะดวก',
-        enName: 'Common Areas & Facilities',
-        routingTeam: 'ฝ่ายดูแลสิ่งอำนวยความสะดวก',
-        accentClass: 'bg-teal-50 text-teal-700 border-teal-200',
-        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>',
-        subCategories: [
-          { name: 'สิ่งอำนวยความสะดวก (สระว่ายน้ำ/ฟิตเนส/Co-working)', chips: ['สระว่ายน้ำสกปรก', 'เครื่องออกกำลังกายฟิตเนสชำรุด', 'Co-working space แอร์ไม่เย็น', 'Wi-Fi ส่วนกลางใช้งานไม่ได้'] },
-          { name: 'พื้นที่สีเขียวและสวน', chips: ['ต้นไม้ตาย', 'หญ้ารก', 'กิ่งไม้ยื่นเกะกะทางเดิน'] },
-          { name: 'พื้นที่สำหรับสัตว์เลี้ยง (Pet-Friendly)', chips: ['อุปกรณ์ใน Pet Park ชำรุด', 'จุดทิ้งมูลสัตว์เต็ม'] }
-        ]
-      },
-      {
-        id: 'sanitation',
-        code: '03',
-        name: 'การจัดการขยะและความสะอาด',
-        enName: 'Housekeeping & Sanitation',
-        routingTeam: 'ฝ่ายแม่บ้านและสุขาภิบาล',
-        accentClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>',
-        subCategories: [
-          { name: 'ความสะอาดพื้นที่ส่วนกลาง', chips: ['โถงทางเดิน/ลิฟต์สกปรก', 'ล็อบบี้/ลานจอดรถสกปรก', 'มีคราบน้ำหกหรือมูลสัตว์'] },
-          { name: 'การจัดการขยะ', chips: ['ห้องพักขยะส่งกลิ่นเหม็น', 'ขยะล้นถัง', 'ไม่มีการเก็บขยะตามรอบเวลา'] },
-          { name: 'สัตว์รบกวน (Pest Control)', chips: ['พบแมลงสาบจำนวนมาก', 'พบหนูในพื้นที่ส่วนกลาง', 'ยุงหรือมดชุกชุม'] }
-        ]
-      },
-      {
-        id: 'security',
-        code: '04',
-        name: 'ความปลอดภัยและระบบจราจร',
-        enName: 'Security & Parking',
-        routingTeam: 'ฝ่ายรักษาความปลอดภัย (รปภ.)',
-        accentClass: 'bg-rose-50 text-rose-700 border-rose-200',
-        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
-        subCategories: [
-          { name: 'ระบบรักษาความปลอดภัย', chips: ['ไม้กั้นทางเข้า-ออกขัดข้อง', 'กล้องวงจรปิด (CCTV) เสีย', 'ประตูคีย์การ์ดล็อกไม่ได้', 'บุคคลภายนอกเข้า-ออกโดยไม่ได้รับอนุญาต (ฉุกเฉิน)'] },
-          { name: 'ปัญหาการจอดรถ', chips: ['จอดรถซ้อนคันไม่ปลดเบรกมือ', 'จอดช่องคนพิการ/รถ EV โดยไม่ชาร์จ', 'จอดล้ำเส้น'] },
-          { name: 'อัคคีภัยและความปลอดภัย', chips: ['สิ่งของวางกีดขวางทางหนีไฟ', 'สัญญาณเตือนไฟไหม้ดังผิดปกติ (False Alarm)', 'เหตุเพลิงไหม้/ควันไฟ (ฉุกเฉิน)'] }
-        ]
-      },
-      {
-        id: 'community',
-        code: '05',
-        name: 'พฤติกรรมลูกบ้านและการอยู่ร่วมกัน',
-        enName: 'Community & Rule Violations',
-        routingTeam: 'ฝ่ายนิติบุคคลและชุมชนสัมพันธ์',
-        accentClass: 'bg-amber-50 text-amber-700 border-amber-200',
-        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>',
-        subCategories: [
-          { name: 'เสียงรบกวน', chips: ['เสียงดังจากการจัดปาร์ตี้', 'เสียงเปิดเพลง/ทีวีดังเกินเวลา', 'เสียงสัตว์เลี้ยงเห่าหอนต่อเนื่อง'] },
-          { name: 'กลิ่นและควัน', chips: ['สูบบุหรี่หรือกัญชาบริเวณระเบียง', 'สูบบุหรี่ในพื้นที่ห้ามสูบ', 'กลิ่นทำอาหารรุนแรง'] },
-          { name: 'การละเมิดกฎระเบียบ', chips: ['แอบเลี้ยงสัตว์หรือเลี้ยงเกินจำนวน', 'ต่อเติมห้องผิดระเบียบ', 'วางของเกะกะหน้าห้อง'] }
-        ]
-      },
-      {
-        id: 'service',
-        code: '06',
-        name: 'การบริการของเจ้าหน้าที่และนิติบุคคล',
-        enName: 'Staff & Management Service',
-        routingTeam: 'ผู้จัดการอาคาร (Building Manager)',
-        accentClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>',
-        subCategories: [
-          { name: 'พฤติกรรมการบริการ', chips: ['การให้บริการของเจ้าหน้าที่นิติบุคคล', 'การให้บริการของ รปภ.', 'การให้บริการของแม่บ้าน'] },
-          { name: 'ความล่าช้าในการดำเนินงาน', chips: ['ติดตามงานซ่อมบำรุงล่าช้า', 'ไม่มีการอัปเดตสถานะงาน', 'การประสานงานผิดพลาด'] },
-          { name: 'การจัดการพัสดุและเอกสาร', chips: ['พัสดุสูญหาย', 'แจ้งเตือนพัสดุล่าช้า', 'ออกใบแจ้งหนี้หรือใบเสร็จผิดพลาด'] }
-        ]
-      },
-      {
-        id: 'others',
-        code: '07',
-        name: 'ข้อเสนอแนะและเรื่องอื่นๆ',
-        enName: 'Suggestions & Others',
-        routingTeam: 'ฝ่ายบริหารนิติบุคคล',
-        accentClass: 'bg-purple-50 text-purple-700 border-purple-200',
-        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>',
-        subCategories: [
-          { name: 'ข้อเสนอแนะเชิงสร้างสรรค์', chips: ['เสนอแนะการจัดกิจกรรมลูกบ้าน', 'เสนอปรับปรุงกฎระเบียบโครงการ', 'เสนอปรับปรุงสิ่งอำนวยความสะดวก'] },
-          { name: 'คำชมเชยและเรื่องอื่นๆ', chips: ['ชมเชยการทำงานของเจ้าหน้าที่', 'เรื่องอื่นๆ ที่ไม่อยู่ในหมวดหมู่ข้างต้น'] }
-        ]
-      }
-    ];
-
-    const EMERGENCY_KEYWORDS = [
-      'ลิฟต์ค้าง', 'ท่อน้ำแตก', 'ไฟดับทั้งชั้น', 'ไฟไหม้', 'เพลิงไหม้',
-      'ควันไฟ', 'แก๊สรั่ว', 'ไฟช็อต', 'น้ำท่วม', 'ไม่ได้รับอนุญาต',
-      'บุกรุก', 'ฉุกเฉิน', 'หมดสติ', 'บาดเจ็บ', 'ระเบิด'
-    ];
-
-    const PRIORITY_META = {
-      normal: { label: 'ปกติ (Normal)', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-      high: { label: 'ด่วน (High)', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
-      emergency: { label: 'ฉุกเฉิน (Emergency)', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' }
-    };
-
-    const STORAGE_KEYS = { TICKETS: 'condocare_tickets_v2' };
 
     const state = {
       activeTab: 'report',
@@ -823,6 +641,216 @@
       adminTickets: [],
       adminEditingId: null
     };
+
+    /**
+     * คืนค่า Web App URL ปัจจุบัน (รองรับ URL ที่ผู้ใช้ทดสอบวางใหม่ชั่วคราว)
+     */
+    function getScriptUrl() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.CUSTOM_URL);
+        if (saved && saved.startsWith('https://script.google.com/')) {
+          return saved.trim();
+        }
+      } catch (_) {}
+      return APP_CONFIG.scriptUrl.trim();
+    }
+
+    function applyCustomScriptUrl() {
+      const input = document.getElementById('customScriptUrlInput');
+      const url = (input.value || '').trim();
+      if (!url.startsWith('https://script.google.com/macros/s/') || !url.includes('/exec')) {
+        showToast('กรุณาวาง Web App URL ที่ขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec', 'error');
+        return;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_URL, url);
+      } catch (_) {}
+      initBranding();
+      showToast('กำลังทดสอบเชื่อมต่อกับ Web App URL ใหม่...', 'info');
+      checkBackendHealth();
+    }
+
+    /**
+     * ระบบเชื่อมต่อแบบ JSONP (ไร้ข้อจำกัด CORS 100% ใช้เป็นตัวสำรองเมื่อ fetch ติด Failed to fetch)
+     */
+    function gasJsonp(params = {}, timeoutMs = 12000) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__condocareCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const query = new URLSearchParams({ ...params, callback: cbName });
+        const script = document.createElement('script');
+        script.async = true;
+
+        const cleanup = () => {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('เชื่อมต่อ Google Apps Script ไม่สำเร็จ (Failed to fetch) — กรุณาคลิก "เปิดลิงก์ Apps Script ทดสอบ ↗" เพื่อเช็กสิทธิ์ "ทุกคน (Anyone)" และเวอร์ชัน Deploy'));
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('หมดเวลาการเชื่อมต่อ Google Apps Script กรุณาตรวจสอบการ Deploy หรือการเชื่อมต่ออินเทอร์เน็ต'));
+        }, timeoutMs);
+
+        const baseUrl = getScriptUrl();
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        script.src = baseUrl + sep + query.toString();
+        document.head.appendChild(script);
+      });
+    }
+
+    /**
+     * ระบบส่งข้อมูลแบบ Hidden Form + Iframe (ไร้ข้อจำกัด CORS และรองรับรูปภาพขนาดใหญ่)
+     */
+    function gasIframePost(payload, timeoutMs = 20000) {
+      return new Promise((resolve, reject) => {
+        const reqId = 'req_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const frameName = 'gas_frame_' + reqId;
+        let settled = false;
+        let formSubmitted = false;
+        let iframeLoaded = false;
+
+        const iframe = document.createElement('iframe');
+        iframe.name = frameName;
+        iframe.style.display = 'none';
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = getScriptUrl();
+        form.target = frameName;
+        form.style.display = 'none';
+
+        const addField = (name, value) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = name;
+          input.value = value;
+          form.appendChild(input);
+        };
+
+        addField('payload', JSON.stringify(payload));
+        addField('transport', 'iframe');
+        addField('requestId', reqId);
+
+        const cleanup = () => {
+          window.removeEventListener('message', onMessage);
+          clearTimeout(timer);
+          setTimeout(() => {
+            if (form.parentNode) form.parentNode.removeChild(form);
+            if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+          }, 500);
+        };
+
+        const finish = (err, data) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (err) reject(err);
+          else resolve(data);
+        };
+
+        const onMessage = (event) => {
+          if (event.data && event.data.source === 'condocare_gas' && event.data.requestId === reqId) {
+            finish(null, event.data.result || { status: 'error', message: 'ไม่ได้รับผลลัพธ์จากเซิร์ฟเวอร์' });
+          }
+        };
+
+        window.addEventListener('message', onMessage);
+
+        iframe.onload = () => {
+          if (!formSubmitted || iframeLoaded || settled) return;
+          iframeLoaded = true;
+          // หาก Apps Script ยังเป็นเวอร์ชันเก่าที่ไม่ได้ส่ง postMessage ให้ตรวจสอบยืนยันผ่าน JSONP ว่าข้อมูลเข้าชีตจริงหรือไม่
+          setTimeout(async () => {
+            if (settled) return;
+            if (payload.ticketId) {
+              try {
+                const verify = await gasJsonp({ ticketId: payload.ticketId }, 8000);
+                if (verify && verify.status === 'found') {
+                  finish(null, {
+                    status: 'success',
+                    ticketId: payload.ticketId,
+                    photoUrl: verify.ticket && verify.ticket.photoUrl
+                  });
+                  return;
+                }
+              } catch (_) {}
+            }
+            finish(new Error('ไม่สามารถยืนยันการบันทึกข้อมูลกับ Google Apps Script ได้ กรุณาอัปเดต Code.gs เวอร์ชัน 2.2 แล้วกด Deploy > เวอร์ชันใหม่ > ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน'));
+          }, 2200);
+        };
+
+        const timer = setTimeout(() => {
+          finish(new Error('หมดเวลาการเชื่อมต่อกับ Google Apps Script กรุณาตรวจสอบสิทธิ์การเข้าถึงเป็น "ทุกคน (Anyone)"'));
+        }, timeoutMs);
+
+        document.body.appendChild(iframe);
+        document.body.appendChild(form);
+        formSubmitted = true;
+        form.submit();
+      });
+    }
+
+    /**
+     * ตัวช่วยเรียก GET ไปยัง Google Apps Script (ลอง fetch ก่อน แล้วสลับไป JSONP อัตโนมัติหากติด CORS)
+     */
+    async function gasGet(params = {}) {
+      const baseUrl = getScriptUrl();
+      const qs = new URLSearchParams(params).toString();
+      const fullUrl = qs ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}${qs}` : baseUrl;
+
+      try {
+        const res = await fetch(fullUrl, {
+          method: 'GET',
+          redirect: 'follow',
+          credentials: 'omit'
+        });
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (_) {
+        return await gasJsonp(params);
+      }
+    }
+
+    /**
+     * ตัวช่วยส่ง POST ไปยัง Google Apps Script (ลอง fetch ก่อน แล้วสลับไป JSONP/Iframe อัตโนมัติหากติด CORS)
+     */
+    async function gasPost(payload) {
+      try {
+        const res = await fetch(getScriptUrl(), {
+          method: 'POST',
+          redirect: 'follow',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (_) {
+        if (payload.action === 'admin_list') {
+          return await gasJsonp({ action: 'admin_list', passcode: payload.passcode });
+        }
+        if (payload.action === 'admin_update' && String(payload.adminReply || '').length <= 250) {
+          return await gasJsonp({
+            action: 'admin_update',
+            passcode: payload.passcode,
+            ticketId: payload.ticketId,
+            ticketStatus: payload.ticketStatus,
+            adminReply: payload.adminReply
+          });
+        }
+        return await gasIframePost(payload);
+      }
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       try {
@@ -848,13 +876,16 @@
       phoneEl.textContent = APP_CONFIG.emergencyPhone;
       phoneEl.href = 'tel:' + APP_CONFIG.emergencyPhone.replace(/[^0-9+]/g, '');
 
-      const adminPageUrl = APP_CONFIG.scriptUrl + '?page=admin';
+      const currentUrl = getScriptUrl();
+      const adminPageUrl = currentUrl + (currentUrl.includes('?') ? '&' : '?') + 'page=admin';
       document.getElementById('directAppsScriptAdminLink').href = adminPageUrl;
       document.getElementById('directAppsScriptAdminBtnTop').href = adminPageUrl;
+      const testLink = document.getElementById('testScriptUrlLink');
+      if (testLink) testLink.href = currentUrl;
     }
 
     /**
-     * ตรวจสอบการเชื่อมต่อกับ Google Apps Script อัตโนมัติเมื่อเปิดหน้าเว็บ
+     * ตรวจสอบการเชื่อมต่อกับ Google Apps Script อัตโนมัติเมื่อเปิดหน้าเว็บ (รองรับทั้ง Fetch และ JSONP)
      */
     async function checkBackendHealth() {
       const pill = document.getElementById('connectionStatusPill');
@@ -862,30 +893,28 @@
       const warnTitle = document.getElementById('backendWarningTitle');
       const warnDetail = document.getElementById('backendWarningDetail');
 
-      try {
-        const res = await fetch(APP_CONFIG.scriptUrl, { method: 'GET', redirect: 'follow' });
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (_) {
-          throw new Error('Apps Script ไม่ได้ส่งค่า JSON กลับมา (กรุณาตรวจสอบว่า Deploy ตั้งค่าผู้ที่มีสิทธิ์เข้าถึงเป็น "ทุกคน (Anyone)" และเลือก "เวอร์ชันใหม่" แล้ว)');
-        }
+      pill.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-semibold';
+      pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span><span>กำลังตรวจสอบ...</span>';
 
-        if (data.status === 'ok') {
+      try {
+        const data = await gasGet({});
+
+        if (data && data.status === 'ok') {
           pill.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-semibold';
           pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>เชื่อมต่อชีตแล้ว</span>';
           warnBox.classList.add('hidden');
-        } else if (data.status === 'error') {
+        } else if (data && data.status === 'error') {
           pill.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-semibold';
           pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>ชีตมีปัญหา</span>';
           warnTitle.textContent = 'Google Apps Script แจ้งข้อผิดพลาดขณะเชื่อมต่อชีต';
           warnDetail.textContent = data.message || 'กรุณาตรวจสอบไฟล์ Code.gs แล้วกด Deploy > Manage deployments > Edit > เวอร์ชันใหม่';
           warnBox.classList.remove('hidden');
+        } else {
+          throw new Error('ไม่ได้รับสถานะตอบกลับที่ถูกต้องจาก Google Apps Script');
         }
       } catch (err) {
         pill.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold';
-        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>รอตรวจสอบการ Deploy</span>';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>เชื่อมต่อไม่สำเร็จ</span>';
         warnTitle.textContent = 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้';
         warnDetail.textContent = err.message || 'กรุณาตรวจสอบใน Google Apps Script ว่าได้กด Deploy > Manage deployments > Edit > เลือก "เวอร์ชันใหม่ (New version)" และตั้งสิทธิ์เป็น "ทุกคน (Anyone)" แล้ว';
         warnBox.classList.remove('hidden');
@@ -1262,23 +1291,10 @@
           syncedToSheet: false
         };
 
-        const response = await fetch(APP_CONFIG.scriptUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
+        const resJson = await gasPost(payload);
 
-        const rawText = await response.text();
-        let resJson = null;
-        try {
-          resJson = JSON.parse(rawText);
-        } catch (_) {
-          throw new Error('เซิร์ฟเวอร์ Google Apps Script ไม่ได้ส่งค่า JSON กลับมา กรุณาตรวจสอบว่าได้กด Deploy เวอร์ชันใหม่และตั้งสิทธิ์เป็น "ทุกคน (Anyone)" แล้ว');
-        }
-
-        if (resJson.status !== 'success') {
-          throw new Error(resJson.message || 'Google Apps Script แจ้งข้อผิดพลาดขณะบันทึกข้อมูล');
+        if (!resJson || resJson.status !== 'success') {
+          throw new Error((resJson && resJson.message) || 'Google Apps Script แจ้งข้อผิดพลาดขณะบันทึกข้อมูล');
         }
 
         payload.syncedToSheet = true;
@@ -1363,169 +1379,7 @@
 
     function loadTicketsFromLocal() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.TICKETS);
-        return raw ? JSON.parse(raw) : [];
-      } catch (_) { return []; }
-    }
-
-    function saveTicketToLocal(ticket) {
-      try {
-        const list = loadTicketsFromLocal();
-        list.unshift(ticket);
-        localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(list.slice(0, 50)));
-        updateTicketCountBadge(list.length);
-      } catch (_) {}
-    }
-
-    function updateTicketCountBadge(count) {
-      const badge = document.getElementById('ticketCountBadge');
-      if (count > 0) { badge.textContent = count; badge.classList.remove('hidden'); }
-      else { badge.classList.add('hidden'); }
-    }
-
-    function setTrackFilter(filter) {
-      state.trackFilter = filter;
-      renderTicketHistory();
-    }
-
-    function buildStatusStepper(status) {
-      const s = (status || 'รอดำเนินการ').trim();
-      if (s === 'ยกเลิก') {
-        return `<div class="text-[11px] font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl inline-block">คำร้องเรียนนี้ถูกยกเลิก</div>`;
-      }
-      const step = s === 'เสร็จสิ้น' ? 3 : ((s === 'กำลังดำเนินการ' || s === 'รออะไหล่/ผู้รับเหมา') ? 2 : 1);
-      const steps = [
-        { num: 1, label: 'รับเรื่องแล้ว' },
-        { num: 2, label: s === 'รออะไหล่/ผู้รับเหมา' ? 'รออะไหล่' : 'กำลังดำเนินการ' },
-        { num: 3, label: 'เสร็จสิ้น' }
-      ];
-      return `
-        <div class="flex items-center gap-1.5 pt-1">
-          ${steps.map((st, idx) => {
-            const active = step >= st.num;
-            const dotClass = active ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-500';
-            const txtClass = active ? 'text-brand-800 font-semibold' : 'text-slate-400';
-            const line = idx < steps.length - 1
-              ? `<div class="flex-1 h-0.5 rounded-full ${step > st.num ? 'bg-brand-500' : 'bg-slate-200'}"></div>`
-              : '';
-            return `
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${dotClass}">${step > st.num ? '✓' : st.num}</span>
-                <span class="text-[11px] ${txtClass}">${st.label}</span>
-              </div>
-              ${line}
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    function buildTicketCardHtml(t, highlightHeader) {
-      const statusStyle = getStatusBadgeClass(t.ticketStatus);
-      const prioClass = getPriorityBadgeClassByLabel(t.priorityLabel);
-      const photoLink = (t.photoUrl && t.photoUrl.startsWith('http'))
-        ? `<a href="${escapeHtml(t.photoUrl)}" target="_blank" rel="noopener noreferrer" class="text-brand-700 hover:underline font-semibold">ดูรูปภาพหลักฐาน ↗</a>`
-        : '';
-
-      const adminReplyBox = t.adminReply
-        ? `
-          <div class="rounded-2xl bg-brand-50/80 border border-brand-200/80 p-3.5 space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-brand-800">
-              <span class="inline-flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
-                </svg>
-                คำตอบกลับจากนิติบุคคล / เจ้าหน้าที่
-              </span>
-              ${t.updatedAt ? `<span class="font-normal text-brand-700/80">อัปเดต: ${escapeHtml(t.updatedAt)}</span>` : ''}
-            </div>
-            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(t.adminReply)}</p>
-          </div>
-        `
-        : '';
-
-      return `
-        <div class="p-4 sm:p-5 rounded-2xl border ${highlightHeader ? 'border-brand-300 bg-white shadow-soft' : 'border-slate-200 bg-white hover:border-brand-300'} transition space-y-3">
-          ${highlightHeader ? `<div class="text-xs font-bold text-brand-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>ผลลัพธ์ล่าสุดจากระบบ Google Sheets</div>` : ''}
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg">${escapeHtml(t.ticketId)}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${prioClass}">${escapeHtml(t.priorityLabel || 'ปกติ (Normal)')}</span>
-            </div>
-            <span class="px-3 py-1 rounded-full text-xs font-semibold border ${statusStyle}">${escapeHtml(t.ticketStatus || 'รอดำเนินการ')}</span>
-          </div>
-
-          ${buildStatusStepper(t.ticketStatus)}
-
-          <div>
-            <div class="text-sm font-bold text-slate-900">${escapeHtml(t.categoryName)} <span class="font-normal text-slate-400">›</span> <span class="font-semibold text-brand-700">${escapeHtml(t.subCategory)}</span></div>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${escapeHtml(t.details)}</p>
-          </div>
-
-          ${adminReplyBox}
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs text-slate-500">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span><strong>สถานที่:</strong> ${escapeHtml(t.building)} ห้อง ${escapeHtml(t.unit)} (${escapeHtml(t.location)})</span>
-              <span><strong>ทีม:</strong> ${escapeHtml(t.routingTeam)}</span>
-              ${photoLink}
-            </div>
-            <span>แจ้งเมื่อ: ${escapeHtml(t.createdAt)}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderTicketHistory() {
-      const allTickets = loadTicketsFromLocal();
-      updateTicketCountBadge(allTickets.length);
-
-      document.querySelectorAll('.filter-pill').forEach(btn => {
-        const active = btn.dataset.filter === state.trackFilter;
-        btn.className = active
-          ? 'filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition bg-brand-700 text-white shadow-xs'
-          : 'filter-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition bg-slate-100 text-slate-600 hover:bg-slate-200';
-      });
-
-      const filtered = allTickets.filter(t => {
-        if (state.trackFilter === 'emergency') return (t.priorityLabel || '').includes('ฉุกเฉิน') || t.priority === 'emergency';
-        if (state.trackFilter === 'pending') return (t.ticketStatus || 'รอดำเนินการ') === 'รอดำเนินการ';
-        if (state.trackFilter === 'done') return (t.ticketStatus || '') === 'เสร็จสิ้น';
-        return true;
-      });
-
-      const container = document.getElementById('ticketHistoryList');
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-12 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 space-y-2.5">
-            <p class="text-sm font-semibold text-slate-600">ยังไม่มีรายการแจ้งเรื่องในหมวดนี้</p>
-            <p class="text-xs text-slate-400">หากคุณมีรหัสอ้างอิงจากเครื่องอื่น สามารถกรอกค้นหาในช่องด้านบนได้เลยครับ</p>
-            <button type="button" onclick="switchTab('report')" class="mt-2 px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition cursor-pointer">
-              + แจ้งเรื่องร้องเรียนใหม่
-            </button>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = filtered.map(t => buildTicketCardHtml(t, false)).join('');
-    }
-
-    async function handleLookupSubmit(e) {
-      e.preventDefault();
-      const ticketId = document.getElementById('lookupTicketInput').value.trim();
-      if (!ticketId) {
-        showToast('กรุณากรอกรหัส Ticket ID ที่ต้องการค้นหา', 'error');
-        return;
-      }
-
-      const resultBox = document.getElementById('lookupResultBox');
-      resultBox.classList.remove('hidden');
-      resultBox.innerHTML = `<div class="bg-white rounded-2xl border border-brand-200 p-5 text-sm text-brand-700 font-medium">กำลังค้นหาสถานะล่าสุดจาก Google Sheets...</div>`;
-
-      try {
-        const res = await fetch(`${APP_CONFIG.scriptUrl}?ticketId=${encodeURIComponent(ticketId)}`, { redirect: 'follow' });
-        const data = await res.json();
+        const data = await gasGet({ ticketId });
         if (data.status === 'found' && data.ticket) {
           resultBox.innerHTML = buildTicketCardHtml(data.ticket, true);
         } else if (data.status === 'error') {
@@ -1535,7 +1389,7 @@
         }
       } catch (err) {
         console.error('Lookup error:', err);
-        resultBox.innerHTML = `<div class="bg-rose-50 rounded-2xl border border-rose-200 p-4 text-xs sm:text-sm text-rose-700">ไม่สามารถเชื่อมต่อกับ Google Sheets ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง</div>`;
+        resultBox.innerHTML = `<div class="bg-rose-50 rounded-2xl border border-rose-200 p-4 text-xs sm:text-sm text-rose-700">${escapeHtml(err.message || 'ไม่สามารถเชื่อมต่อกับ Google Sheets ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง')}</div>`;
       }
     }
 
@@ -1551,8 +1405,7 @@
 
       for (let i = 0; i < Math.min(tickets.length, 12); i++) {
         try {
-          const res = await fetch(`${APP_CONFIG.scriptUrl}?ticketId=${encodeURIComponent(tickets[i].ticketId)}`, { redirect: 'follow' });
-          const data = await res.json();
+          const data = await gasGet({ ticketId: tickets[i].ticketId });
           if (data.status === 'found' && data.ticket) {
             tickets[i].ticketStatus = data.ticket.ticketStatus || tickets[i].ticketStatus;
             tickets[i].adminReply = data.ticket.adminReply || '';
@@ -1579,13 +1432,7 @@
       btn.textContent = 'กำลังตรวจสอบรหัสผ่านกับ Apps Script...';
 
       try {
-        const res = await fetch(APP_CONFIG.scriptUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'admin_list', passcode })
-        });
-        const data = await res.json();
+        const data = await gasPost({ action: 'admin_list', passcode });
 
         if (data.status === 'success') {
           state.adminPasscode = passcode;
@@ -1601,7 +1448,7 @@
         }
       } catch (err) {
         console.error('Admin login error:', err);
-        errEl.textContent = 'ไม่สามารถเชื่อมต่อ Apps Script ได้ กรุณาตรวจสอบว่าได้ Deploy เวอร์ชันใหม่ของ Code.gs แล้ว';
+        errEl.textContent = err.message || 'ไม่สามารถเชื่อมต่อ Apps Script ได้ กรุณาตรวจสอบว่าได้ Deploy เวอร์ชันใหม่ของ Code.gs แล้ว';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -1613,13 +1460,7 @@
       if (!state.adminPasscode) return;
       if (notify) showToast('กำลังโหลดข้อมูลคำร้องเรียนล่าสุด...', 'info');
       try {
-        const res = await fetch(APP_CONFIG.scriptUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'admin_list', passcode: state.adminPasscode })
-        });
-        const data = await res.json();
+        const data = await gasPost({ action: 'admin_list', passcode: state.adminPasscode });
         if (data.status === 'success') {
           state.adminTickets = data.tickets || [];
           renderAdminStats(data.stats);
@@ -1754,19 +1595,13 @@
         const ticketStatus = document.getElementById('adminModalStatus').value;
         const adminReply = document.getElementById('adminModalReply').value.trim();
 
-        const res = await fetch(APP_CONFIG.scriptUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'admin_update',
-            passcode: state.adminPasscode,
-            ticketId: state.adminEditingId,
-            ticketStatus,
-            adminReply
-          })
+        const data = await gasPost({
+          action: 'admin_update',
+          passcode: state.adminPasscode,
+          ticketId: state.adminEditingId,
+          ticketStatus,
+          adminReply
         });
-        const data = await res.json();
 
         if (data.status === 'success') {
           closeAdminEditModal();
@@ -1777,7 +1612,7 @@
         }
       } catch (err) {
         console.error('Admin update error:', err);
-        showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ Apps Script', 'error');
+        showToast(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ Apps Script', 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'บันทึกสถานะและคำตอบกลับ';
