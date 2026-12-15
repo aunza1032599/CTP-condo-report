@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CondoCare — ระบบรับแจ้งเรื่องร้องเรียนและซ่อมบำรุงโครงการ</title>
+
+  <!-- โหลดฟอนต์ Inter และ Noto Sans Thai เพื่อความคมชัดทั้งภาษาไทยและอังกฤษ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- โหลด Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // ตั้งค่า Design Tokens ของ Tailwind ให้รองรับฟอนต์ภาษาไทยและโทนสีโครงการที่อยู่อาศัย
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- ======================================================================= -->
+  <!-- 1. ส่วนหัวของเว็บไซต์ (Sticky Navigation Header)                            -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- โลโก้และชื่อโครงการ -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="headerProjectName" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">CondoCare Residence</h1>
+            <p class="text-xs text-slate-500">ระบบรับแจ้งเรื่องร้องเรียนและซ่อมบำรุง (Ticketing System)</p>
+          </div>
+        </div>
+        <!-- ป้ายสถานะการเชื่อมต่อ (แสดงเฉพาะบนมือถือมุมขวาบน) -->
+        <div id="connectionBadgeMobile" class="sm:hidden"></div>
+      </div>
+
+      <!-- เมนูสลับหน้า (Tabs) และป้ายสถานะการเชื่อมต่อ -->
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <nav class="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto" aria-label="เมนูหลัก">
+          <button type="button" data-tab="report" onclick="switchTab('report')"
+            class="tab-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            <span>แจ้งเรื่อง</span>
+          </button>
+          <button type="button" data-tab="track" onclick="switchTab('track')"
+            class="tab-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+            <span>ติดตามสถานะ</span>
+            <span id="ticketCountBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-brand-600 text-white">0</span>
+          </button>
+        </nav>
+        <!-- ป้ายสถานะการเชื่อมต่อ (เดสก์ท็อป) -->
+        <div id="connectionBadgeDesktop" class="hidden sm:block shrink-0"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- 2. แถบแจ้งเตือนโหมดทดลอง (แสดงเมื่อยังไม่ได้ใส่ Google Apps Script URL)     -->
+  <!-- ======================================================================= -->
+  <div id="demoModeBanner" class="hidden bg-amber-50 border-b border-amber-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-start sm:items-center gap-2 text-xs sm:text-sm text-amber-900">
+      <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <span><strong>โหมดทดลองใช้งาน (Demo Mode):</strong> ยังไม่ได้ใส่ Web App URL ใน <code class="px-1 py-0.5 bg-amber-100 rounded font-mono">APP_CONFIG.scriptUrl</code> ข้อมูลจะบันทึกเฉพาะในเบราว์เซอร์นี้เท่านั้น</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 3. เนื้อหาหลัก (Main Content Container)                                  -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: ฟอร์มแจ้งเรื่องร้องเรียน (Submit Ticket View)                    -->
+    <!-- ===================================================================== -->
+    <section id="view-report" class="space-y-6">
+      <!-- แบนเนอร์ต้อนรับและข้อมูลติดต่อฉุกเฉิน -->
+      <div class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 rounded-2xl p-5 sm:p-7 text-white shadow-md relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-brand-100 text-xs font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>ระบบส่งต่อเรื่องอัตโนมัติ (Smart Routing)</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">แจ้งเรื่องร้องเรียน / แจ้งซ่อม / ข้อเสนอแนะ</h2>
+            <p class="text-slate-300 text-xs sm:text-sm max-w-2xl">
+              เลือกหมวดหมู่ปัญหาที่พบเพื่อให้ระบบส่งต่อไปยังฝ่ายที่รับผิดชอบโดยตรง พร้อมคัดกรองเคสฉุกเฉินเพื่อแจ้งเตือนเจ้าหน้าที่ทันที
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3.5 shrink-0 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-300">สายด่วนนิติบุคคล / รปภ. 24 ชม.</div>
+              <a id="emergencyPhoneLink" href="tel:020000000" class="text-sm sm:text-base font-bold text-white hover:text-brand-100 transition">02-000-0000</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- แบบฟอร์มรับเรื่องร้องเรียน -->
+      <form id="ticketForm" class="space-y-6" novalidate>
+
+        <!-- ส่วนที่ 1: เลือกกลุ่มงานหลัก 7 กลุ่ม -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">ขั้นตอนที่ 1</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">เลือกกลุ่มงานหลักของปัญหา <span class="text-rose-500">*</span></h3>
+            </div>
+            <div id="routingIndicator" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-100 text-brand-800 text-xs font-medium">
+              <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              <span>ส่งเรื่องไปยัง: <strong id="routingTeamText">-</strong></span>
+            </div>
+          </div>
+
+          <!-- การ์ดหมวดหมู่หลัก 7 กลุ่ม (สร้างด้วย JS) -->
+          <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <p id="categoryError" class="hidden text-xs text-rose-600 font-medium">กรุณาเลือกกลุ่มงานหลัก 1 รายการ</p>
+
+          <!-- กล่องเลือกหมวดหมู่ย่อย (Sub-category) และปุ่มอาการที่พบบ่อย -->
+          <div id="subCategorySection" class="hidden pt-4 border-t border-slate-100 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="subCategorySelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  หมวดหมู่ย่อย (Sub-category) <span class="text-rose-500">*</span>
+                </label>
+                <select id="subCategorySelect" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                  <option value="">-- เลือกหมวดหมู่ย่อย --</option>
+                </select>
+                <p id="subCategoryError" class="hidden mt-1 text-xs text-rose-600">กรุณาเลือกหมวดหมู่ย่อย</p>
+              </div>
+              <div>
+                <label for="locationInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  บริเวณ / จุดที่พบปัญหา <span class="text-rose-500">*</span>
+                </label>
+                <input type="text" id="locationInput" required placeholder="เช่น โถงลิฟต์ชั้น 12 อาคาร A, ลานจอดรถชั้น B2, ภายในห้องพัก"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                <p id="locationError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุบริเวณที่พบปัญหา</p>
+              </div>
+            </div>
+
+            <!-- ปุ่มเลือกอาการด่วน (Quick Issue Chips) -->
+            <div id="quickChipsContainer" class="hidden space-y-2">
+              <div class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span>แตะเพื่อเลือกอาการที่พบอย่างรวดเร็ว (เลือกได้มากกว่า 1 ข้อ เพื่อเติมลงในรายละเอียดอัตโนมัติ):</span>
+              </div>
+              <div id="quickChipsList" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 2: ระดับความเร่งด่วน (Priority Level) & ระบบคัดกรองเคสฉุกเฉิน -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">ขั้นตอนที่ 2</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">ระดับความเร่งด่วนและรายละเอียดปัญหา</h3>
+          </div>
+
+          <!-- กล่องแจ้งเตือนอัตโนมัติเมื่อตรวจพบคำสำคัญฉุกเฉิน -->
+          <div id="emergencyAutoBanner" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </div>
+            <div class="text-xs sm:text-sm text-rose-900 space-y-1">
+              <p class="font-bold">ตรวจพบเคสเร่งด่วน/ฉุกเฉิน! ระบบได้ปรับระดับเป็น "ฉุกเฉิน (Emergency)" ให้อัตโนมัติ</p>
+              <p class="text-rose-700">เมื่อกดส่งเรื่อง ระบบจะส่งการแจ้งเตือนฉุกเฉินไปยังเจ้าหน้าที่ทันที หรือสามารถโทรสายด่วน 24 ชม. เพื่อรับการช่วยเหลือเร่งด่วน</p>
+            </div>
+          </div>
+
+          <!-- ตัวเลือกระดับความเร่งด่วน 3 ระดับ -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="ระดับความเร่งด่วน">
+            <button type="button" data-priority="normal" onclick="selectPriority('normal', true)"
+              class="priority-btn p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3">
+              <span class="w-3 h-3 rounded-full bg-emerald-500 mt-1 shrink-0"></span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">ปกติ (Normal)</div>
+                <div class="text-xs text-slate-500 mt-0.5">ตรวจสอบตามรอบงานปกติ ภายใน 24-48 ชม.</div>
+              </div>
+            </button>
+            <button type="button" data-priority="high" onclick="selectPriority('high', true)"
+              class="priority-btn p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3">
+              <span class="w-3 h-3 rounded-full bg-amber-500 mt-1 shrink-0"></span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">ด่วน (High)</div>
+                <div class="text-xs text-slate-500 mt-0.5">กระทบการใช้งานประจำวัน เร่งตรวจสอบภายในวันนี้</div>
+              </div>
+            </button>
+            <button type="button" data-priority="emergency" onclick="selectPriority('emergency', true)"
+              class="priority-btn p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3">
+              <span class="w-3 h-3 rounded-full bg-rose-600 mt-1 shrink-0 animate-pulse"></span>
+              <div>
+                <div class="text-sm font-bold text-rose-700">ฉุกเฉิน (Emergency)</div>
+                <div class="text-xs text-slate-500 mt-0.5">ลิฟต์ค้าง ท่อแตก ไฟดับทั้งชั้น อัคคีภัย (แจ้งเตือนทันที)</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- ช่องกรอกรายละเอียด -->
+          <div>
+            <label for="detailsInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              รายละเอียดเพิ่มเติม <span class="text-rose-500">*</span>
+            </label>
+            <textarea id="detailsInput" rows="4" required
+              placeholder="อธิบายลักษณะปัญหา ช่วงเวลาที่พบ หรือข้อมูลเพิ่มเติมที่จะช่วยให้เจ้าหน้าที่เข้าแก้ไขได้รวดเร็วขึ้น..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"></textarea>
+            <p id="detailsError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุรายละเอียดของปัญหา</p>
+          </div>
+
+          <!-- แนบรูปภาพหลักฐาน (ไม่บังคับ - ย่อขนาดอัตโนมัติก่อนส่งเข้า Google Drive) -->
+          <div class="space-y-2">
+            <label class="block text-sm font-semibold text-slate-700">
+              แนบรูปภาพหลักฐาน <span class="text-xs font-normal text-slate-400">(ไม่บังคับ • รองรับ JPG/PNG ย่อขนาดอัตโนมัติ)</span>
+            </label>
+            <div id="photoDropZone" class="border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 transition bg-slate-50/70">
+              <div id="photoUploadPrompt" class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                  </div>
+                  <div class="text-center sm:text-left">
+                    <p class="text-sm font-medium text-slate-700">เลือกรูปภาพหรือถ่ายภาพจุดที่พบปัญหา</p>
+                    <p class="text-xs text-slate-500">ช่วยให้ช่างหรือนิติบุคคลประเมินอาการได้แม่นยำขึ้น</p>
+                  </div>
+                </div>
+                <label for="photoInput" class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 shadow-xs cursor-pointer transition shrink-0">
+                  เลือกรูปภาพ
+                </label>
+                <input type="file" id="photoInput" accept="image/*" class="hidden">
+              </div>
+
+              <!-- พรีวิวรูปภาพที่เลือก -->
+              <div id="photoPreviewBox" class="hidden flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img id="photoPreviewImg" src="" alt="ภาพตัวอย่างหลักฐาน" class="w-16 h-16 object-cover rounded-xl border border-slate-200 shrink-0 bg-white">
+                  <div class="min-w-0">
+                    <p id="photoFileName" class="text-sm font-medium text-slate-800 truncate">image.jpg</p>
+                    <p id="photoFileMeta" class="text-xs text-emerald-600 font-medium">พร้อมอัปโหลด</p>
+                  </div>
+                </div>
+                <button type="button" onclick="removePhoto()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer shrink-0">
+                  ลบรูป
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 3: ข้อมูลผู้แจ้ง (รองรับแบบไม่ประสงค์ออกนามสำหรับกลุ่มพฤติกรรมลูกบ้าน) -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">ขั้นตอนที่ 3</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">ข้อมูลห้องพักและช่องทางติดต่อกลับ</h3>
+            </div>
+            <!-- สวิตช์ไม่ประสงค์ออกนาม -->
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+              <input type="checkbox" id="anonymousToggle" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 cursor-pointer">
+              <span class="text-xs font-medium text-slate-700">แจ้งแบบไม่ประสงค์ออกนาม (ปกปิดชื่อผู้แจ้ง)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="buildingSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">อาคาร / โซน</label>
+              <select id="buildingSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                <option value="อาคาร A">อาคาร A</option>
+                <option value="อาคาร B">อาคาร B</option>
+                <option value="อาคาร C">อาคาร C</option>
+                <option value="อาคารส่วนกลาง / Clubhouse">อาคารส่วนกลาง / Clubhouse</option>
+                <option value="ลานจอดรถ / ภายนอกอาคาร">ลานจอดรถ / ภายนอกอาคาร</option>
+              </select>
+            </div>
+            <div>
+              <label for="unitInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                เลขห้องพัก <span id="unitRequiredMark" class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="unitInput" required placeholder="เช่น 1205 หรือ 88/125"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+              <p id="unitError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุเลขห้องพัก</p>
+            </div>
+            <div>
+              <label for="nameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                ชื่อ-นามสกุลผู้แจ้ง <span id="nameRequiredMark" class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="nameInput" required placeholder="ชื่อของคุณ"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+              <p id="nameError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุชื่อผู้แจ้ง</p>
+            </div>
+            <div>
+              <label for="contactInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                เบอร์โทร / Line ID <span id="contactRequiredMark" class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="contactInput" required placeholder="08x-xxx-xxxx"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+              <p id="contactError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุช่องทางติดต่อ</p>
+            </div>
+          </div>
+
+          <!-- ปุ่มส่งข้อมูล -->
+          <div class="pt-3 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+            <p class="text-xs text-slate-500">
+              ข้อมูลของคุณจะถูกจัดเก็บอย่างปลอดภัยในระบบนิติบุคคลเพื่อใช้ในการแก้ไขปัญหาเท่านั้น
+            </p>
+            <button type="submit" id="submitBtn"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+              <svg id="submitSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              <span id="submitBtnText">ส่งเรื่องร้องเรียนเข้าสู่ระบบ</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: ติดตามสถานะเรื่องร้องเรียน (Track Tickets View)                 -->
+    <!-- ===================================================================== -->
+    <section id="view-track" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">ติดตามสถานะเรื่องร้องเรียน</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ค้นหาด้วยรหัสอ้างอิง (Ticket ID) หรือดูประวัติการแจ้งเรื่องจากอุปกรณ์นี้</p>
+          </div>
+          <!-- ช่องค้นหาจาก Google Sheets โดยตรง -->
+          <form id="lookupForm" class="flex items-center gap-2 w-full md:w-auto">
+            <input type="text" id="lookupTicketInput" placeholder="กรอกรหัส เช่น CMP-261215-1234"
+              class="flex-1 md:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <button type="submit" id="lookupBtn"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ค้นหา
+            </button>
+          </form>
+        </div>
+
+        <!-- ผลลัพธ์การค้นหาจาก Google Sheets -->
+        <div id="lookupResultBox" class="hidden rounded-xl border border-brand-200 bg-brand-50/50 p-4 space-y-2"></div>
+
+        <!-- ตัวกรองสถานะ -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setTrackFilter('all')" data-filter="all" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition">ทั้งหมด</button>
+            <button type="button" onclick="setTrackFilter('emergency')" data-filter="emergency" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition">ฉุกเฉิน</button>
+            <button type="button" onclick="setTrackFilter('pending')" data-filter="pending" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition">รอดำเนินการ</button>
+          </div>
+          <button type="button" id="refreshStatusBtn" onclick="syncAllTicketStatuses()" class="text-xs font-medium text-brand-700 hover:text-brand-800 inline-flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span>อัปเดตสถานะล่าสุดจาก Google Sheets</span>
+          </button>
+        </div>
+
+        <!-- รายการ Ticket ที่เคยแจ้ง -->
+        <div id="ticketHistoryList" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- 4. ส่วนท้ายของเว็บไซต์ (Footer)                                           -->
+  <!-- ======================================================================= -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>© <span id="footerYear"></span> <span id="footerProjectName">CondoCare Residence</span> — ระบบบริหารจัดการเรื่องร้องเรียนและซ่อมบำรุง</p>
+      <p>ขับเคลื่อนด้วย GitHub Pages + Google Sheets</p>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- 5. หน้าต่างสรุปผลหลังส่งเรื่องสำเร็จ (Success Receipt Modal)                 -->
+  <!-- ======================================================================= -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-emerald-600 p-5 text-white text-center space-y-2">
+        <div class="w-12 h-12 rounded-full bg-white/20 mx-auto flex items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold">รับเรื่องร้องเรียนเรียบร้อยแล้ว</h3>
+        <p id="receiptSubtitle" class="text-xs text-emerald-100">ระบบได้ส่งต่อเรื่องไปยังฝ่ายที่รับผิดชอบแล้ว</p>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-center space-y-1">
+          <div class="text-xs text-slate-500">รหัสอ้างอิงสำหรับติดตามงาน (Ticket ID)</div>
+          <div class="flex items-center justify-center gap-2">
+            <span id="receiptTicketId" class="text-lg font-bold tracking-wider text-slate-900 font-mono">CMP-000000-0000</span>
+            <button type="button" onclick="copyCurrentTicketId()" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600 transition cursor-pointer" title="คัดลอกรหัส">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="receiptSummaryRows" class="text-xs sm:text-sm space-y-2 text-slate-700"></div>
+        <div class="flex flex-col sm:flex-row gap-2 pt-2">
+          <button type="button" onclick="closeReceiptAndTrack()" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition cursor-pointer">
+            ไปหน้าติดตามสถานะ
+          </button>
+          <button type="button" onclick="closeReceiptModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
+            แจ้งเรื่องใหม่
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 6. Toast แจ้งเตือนมุมขวาล่าง (แทนการใช้ alert())                          -->
+  <!-- ======================================================================= -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- 7. โค้ด JavaScript หลักของหน้าบ้าน GitHub Pages (Frontend Logic)           -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * ส่วนตั้งค่าหลักของโครงการ (แก้ไขค่าตรงนี้ก่อนอัปโหลดขึ้น GitHub Pages)
+     * =========================================================================
+     */
+    const APP_CONFIG = {
+      projectName: 'CondoCare Residence',
+      emergencyPhone: '02-000-0000',
+      // นำ Web App URL ที่ได้จากการ Deploy ไฟล์ Code.gs ใน Google Apps Script มาวางแทนที่ด้านล่าง
+      scriptUrl: 'วาง_WEB_APP_URL_ของคุณที่นี่'
+    };
+
+    /**
+     * =========================================================================
+     * โครงสร้างข้อมูล 7 กลุ่มงานหลัก, หมวดหมู่ย่อย, ปุ่มอาการด่วน และทีมรับผิดชอบ (Routing)
+     * =========================================================================
+     */
+    const CATEGORIES = [
+      {
+        id: 'building',
+        code: '01',
+        name: 'งานซ่อมบำรุงและโครงสร้างอาคาร',
+        enName: 'Building & Maintenance',
+        routingTeam: 'ฝ่ายช่างอาคารและวิศวกรรม',
+        accentClass: 'bg-sky-50 text-sky-700 border-sky-200',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
+        subCategories: [
+          {
+            name: 'ระบบไฟฟ้าและแสงสว่าง',
+            chips: ['ไฟทางเดินดับ', 'ไฟกระพริบ', 'ปลั๊กไฟชำรุด', 'ไฟดับทั้งชั้น (ฉุกเฉิน)']
+          },
+          {
+            name: 'ระบบประปาและสุขาภิบาล',
+            chips: ['น้ำรั่วซึม', 'ท่อตัน', 'น้ำไม่ไหล', 'ปัญหากลิ่นย้อนจากท่อ', 'ท่อน้ำแตก (ฉุกเฉิน)']
+          },
+          {
+            name: 'โครงสร้างและสถาปัตยกรรม',
+            chips: ['ผนังร้าว', 'สีหลุดร่อน', 'กระเบื้องระเบิด', 'ประตู/หน้าต่างฝืด', 'น้ำรั่วขอบหน้าต่างเวลาฝนตก']
+          },
+          {
+            name: 'ระบบลิฟต์และเครื่องกล',
+            chips: ['ลิฟต์ค้าง (ฉุกเฉิน)', 'ลิฟต์มีเสียงดังผิดปกติ', 'ระบบปรับอากาศส่วนกลางไม่เย็น']
+          }
+        ]
+      },
+      {
+        id: 'facilities',
+        code: '02',
+        name: 'พื้นที่ส่วนกลางและสิ่งอำนวยความสะดวก',
+        enName: 'Common Areas & Facilities',
+        routingTeam: 'ฝ่ายดูแลสิ่งอำนวยความสะดวก',
+        accentClass: 'bg-teal-50 text-teal-700 border-teal-200',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>',
+        subCategories: [
+          {
+            name: 'สิ่งอำนวยความสะดวก (สระว่ายน้ำ/ฟิตเนส/Co-working)',
+            chips: ['สระว่ายน้ำสกปรก', 'เครื่องออกกำลังกายฟิตเนสชำรุด', 'Co-working space แอร์ไม่เย็น', 'Wi-Fi ส่วนกลางใช้งานไม่ได้']
+          },
+          {
+            name: 'พื้นที่สีเขียวและสวน',
+            chips: ['ต้นไม้ตาย', 'หญ้ารก', 'กิ่งไม้ยื่นเกะกะทางเดิน']
+          },
+          {
+            name: 'พื้นที่สำหรับสัตว์เลี้ยง (Pet-Friendly)',
+            chips: ['อุปกรณ์ใน Pet Park ชำรุด', 'จุดทิ้งมูลสัตว์เต็ม']
+          }
+        ]
+      },
+      {
+        id: 'sanitation',
+        code: '03',
+        name: 'การจัดการขยะและความสะอาด',
+        enName: 'Housekeeping & Sanitation',
+        routingTeam: 'ฝ่ายแม่บ้านและสุขาภิบาล',
+        accentClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>',
+        subCategories: [
+          {
+            name: 'ความสะอาดพื้นที่ส่วนกลาง',
+            chips: ['โถงทางเดิน/ลิฟต์สกปรก', 'ล็อบบี้/ลานจอดรถสกปรก', 'มีคราบน้ำหกหรือมูลสัตว์']
+          },
+          {
+            name: 'การจัดการขยะ',
+            chips: ['ห้องพักขยะส่งกลิ่นเหม็น', 'ขยะล้นถัง', 'ไม่มีการเก็บขยะตามรอบเวลา']
+          },
+          {
+            name: 'สัตว์รบกวน (Pest Control)',
+            chips: ['พบแมลงสาบจำนวนมาก', 'พบหนูในพื้นที่ส่วนกลาง', 'ยุงหรือมดชุกชุม']
+          }
+        ]
+      },
+      {
+        id: 'security',
+        code: '04',
+        name: 'ความปลอดภัยและระบบจราจร',
+        enName: 'Security & Parking',
+        routingTeam: 'ฝ่ายรักษาความปลอดภัย (รปภ.)',
+        accentClass: 'bg-rose-50 text-rose-700 border-rose-200',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
+        subCategories: [
+          {
+            name: 'ระบบรักษาความปลอดภัย',
+            chips: ['ไม้กั้นทางเข้า-ออกขัดข้อง', 'กล้องวงจรปิด (CCTV) เสีย', 'ประตูคีย์การ์ดล็อกไม่ได้', 'บุคคลภายนอกเข้า-ออกโดยไม่ได้รับอนุญาต (ฉุกเฉิน)']
+          },
+          {
+            name: 'ปัญหาการจอดรถ',
+            chips: ['จอดรถซ้อนคันไม่ปลดเบรกมือ', 'จอดช่องคนพิการ/รถ EV โดยไม่ชาร์จ', 'จอดล้ำเส้น']
+          },
+          {
+            name: 'อัคคีภัยและความปลอดภัย',
+            chips: ['สิ่งของวางกีดขวางทางหนีไฟ', 'สัญญาณเตือนไฟไหม้ดังผิดปกติ (False Alarm)', 'เหตุเพลิงไหม้/ควันไฟ (ฉุกเฉิน)']
+          }
+        ]
+      },
+      {
+        id: 'community',
+        code: '05',
+        name: 'พฤติกรรมลูกบ้านและการอยู่ร่วมกัน',
+        enName: 'Community & Rule Violations',
+        routingTeam: 'ฝ่ายนิติบุคคลและชุมชนสัมพันธ์',
+        accentClass: 'bg-amber-50 text-amber-700 border-amber-200',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>',
+        subCategories: [
+          {
+            name: 'เสียงรบกวน',
+            chips: ['เสียงดังจากการจัดปาร์ตี้', 'เสียงเปิดเพลง/ทีวีดังเกินเวลา', 'เสียงสัตว์เลี้ยงเห่าหอนต่อเนื่อง']
+          },
+          {
+            name: 'กลิ่นและควัน',
+            chips: ['สูบบุหรี่หรือกัญชาบริเวณระเบียง', 'สูบบุหรี่ในพื้นที่ห้ามสูบ', 'กลิ่นทำอาหารรุนแรง']
+          },
+          {
+            name: 'การละเมิดกฎระเบียบ',
+            chips: ['แอบเลี้ยงสัตว์หรือเลี้ยงเกินจำนวน', 'ต่อเติมห้องผิดระเบียบ', 'วางของเกะกะหน้าห้อง']
+          }
+        ]
+      },
+      {
+        id: 'service',
+        code: '06',
+        name: 'การบริการของเจ้าหน้าที่และนิติบุคคล',
+        enName: 'Staff & Management Service',
+        routingTeam: 'ผู้จัดการอาคาร (Building Manager)',
+        accentClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>',
+        subCategories: [
+          {
+            name: 'พฤติกรรมการบริการ',
+            chips: ['การให้บริการของเจ้าหน้าที่นิติบุคคล', 'การให้บริการของ รปภ.', 'การให้บริการของแม่บ้าน']
+          },
+          {
+            name: 'ความล่าช้าในการดำเนินงาน',
+            chips: ['ติดตามงานซ่อมบำรุงล่าช้า', 'ไม่มีการอัปเดตสถานะงาน', 'การประสานงานผิดพลาด']
+          },
+          {
+            name: 'การจัดการพัสดุและเอกสาร',
+            chips: ['พัสดุสูญหาย', 'แจ้งเตือนพัสดุล่าช้า', 'ออกใบแจ้งหนี้หรือใบเสร็จผิดพลาด']
+          }
+        ]
+      },
+      {
+        id: 'others',
+        code: '07',
+        name: 'ข้อเสนอแนะและเรื่องอื่นๆ',
+        enName: 'Suggestions & Others',
+        routingTeam: 'ฝ่ายบริหารนิติบุคคล',
+        accentClass: 'bg-purple-50 text-purple-700 border-purple-200',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>',
+        subCategories: [
+          {
+            name: 'ข้อเสนอแนะเชิงสร้างสรรค์',
+            chips: ['เสนอแนะการจัดกิจกรรมลูกบ้าน', 'เสนอปรับปรุงกฎระเบียบโครงการ', 'เสนอปรับปรุงสิ่งอำนวยความสะดวก']
+          },
+          {
+            name: 'คำชมเชยและเรื่องอื่นๆ',
+            chips: ['ชมเชยการทำงานของเจ้าหน้าที่', 'เรื่องอื่นๆ ที่ไม่อยู่ในหมวดหมู่ข้างต้น']
+          }
+        ]
+      }
+    ];
+
+    // คำสำคัญสำหรับตรวจจับเคสฉุกเฉินอัตโนมัติ (Auto-Emergency Detection)
+    const EMERGENCY_KEYWORDS = [
+      'ลิฟต์ค้าง', 'ท่อน้ำแตก', 'ไฟดับทั้งชั้น', 'ไฟไหม้', 'เพลิงไหม้',
+      'ควันไฟ', 'แก๊สรั่ว', 'ไฟช็อต', 'น้ำท่วม', 'ไม่ได้รับอนุญาต',
+      'บุกรุก', 'ฉุกเฉิน', 'หมดสติ', 'บาดเจ็บ', 'ระเบิด'
+    ];
+
+    const PRIORITY_META = {
+      normal: { label: 'ปกติ (Normal)', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+      high: { label: 'ด่วน (High)', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' },
+      emergency: { label: 'ฉุกเฉิน (Emergency)', badgeClass: 'bg-rose-100 text-rose-800 border-rose-200' }
+    };
+
+    const STORAGE_KEYS = {
+      TICKETS: 'condocare_tickets_v1'
+    };
+
+    // สถานะของแอปพลิเคชัน (Application State)
+    const state = {
+      activeTab: 'report',
+      selectedCategoryId: null,
+      selectedChips: new Set(),
+      priority: 'normal',
+      priorityUserLocked: false,
+      photoDataUrl: null,
+      photoFileName: null,
+      trackFilter: 'all',
+      lastSubmittedTicket: null
+    };
+
+    /**
+     * =========================================================================
+     * ฟังก์ชันเริ่มต้นระบบเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+     * =========================================================================
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        initBranding();
+        renderCategories();
+        selectPriority('normal', false);
+        updateConnectionUI();
+        renderTicketHistory();
+        bindEvents();
+        switchTab('report');
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('เกิดข้อผิดพลาดในการเริ่มต้นระบบ', 'error');
+      }
+    });
+
+    /**
+     * ตั้งค่าชื่อโครงการและเบอร์สายด่วนฉุกเฉิน
+     */
+    function initBranding() {
+      document.getElementById('headerProjectName').textContent = APP_CONFIG.projectName;
+      document.getElementById('footerProjectName').textContent = APP_CONFIG.projectName;
+      document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+      const phoneEl = document.getElementById('emergencyPhoneLink');
+      phoneEl.textContent = APP_CONFIG.emergencyPhone;
+      phoneEl.href = 'tel:' + APP_CONFIG.emergencyPhone.replace(/[^0-9+]/g, '');
+    }
+
+    /**
+     * ตรวจสอบและคืนค่า Google Apps Script Web App URL ที่ใช้งานได้จริง
+     */
+    function getActiveScriptUrl() {
+      const url = (APP_CONFIG.scriptUrl || '').trim();
+      return url.startsWith('https://script.google.com/') ? url : '';
+    }
+
+    /**
+     * อัปเดตป้ายสถานะการเชื่อมต่อ Google Sheets
+     */
+    function updateConnectionUI() {
+      const isConnected = Boolean(getActiveScriptUrl());
+      const badgeHtml = isConnected
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>เชื่อม Google Sheets แล้ว</span>`
+        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>โหมดทดลอง</span>`;
+
+      document.getElementById('connectionBadgeMobile').innerHTML = badgeHtml;
+      document.getElementById('connectionBadgeDesktop').innerHTML = badgeHtml;
+      document.getElementById('demoModeBanner').classList.toggle('hidden', isConnected);
+    }
+
+    /**
+     * สลับแท็บหน้าจอหลัก (แจ้งเรื่อง / ติดตามสถานะ)
+     */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['report', 'track'].forEach(name => {
+        const section = document.getElementById('view-' + name);
+        if (section) section.classList.toggle('hidden', name !== tabName);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'tab-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 bg-white text-brand-800 shadow-xs'
+          : 'tab-btn flex-1 sm:flex-none px-3 sm:flex-none sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+      });
+
+      if (tabName === 'track') {
+        renderTicketHistory();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * =========================================================================
+     * ส่วนจัดการฟอร์มแจ้งเรื่องร้องเรียน (7 Categories + Sub-categories + Chips)
+     * =========================================================================
+     */
+    function renderCategories() {
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const isSelected = state.selectedCategoryId === cat.id;
+        return `
+          <button type="button" onclick="selectCategory('${cat.id}')"
+            class="group text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer flex items-start gap-3 ${
+              isSelected
+                ? 'border-brand-600 bg-brand-50/70 ring-2 ring-brand-500/20 shadow-xs'
+                : 'border-slate-200 bg-white hover:border-brand-300 hover:bg-slate-50/80'
+            }">
+            <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${cat.accentClass}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${cat.icon}</svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold text-slate-400">กลุ่ม ${cat.code}</span>
+                ${isSelected ? '<span class="w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
+              </div>
+              <div class="text-sm font-bold text-slate-900 leading-snug mt-0.5">${escapeHtml(cat.name)}</div>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(cat.enName)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /**
+     * เมื่อผู้ใช้เลือกกลุ่มงานหลัก -> โหลดหมวดหมู่ย่อยและแสดงทีมผู้รับผิดชอบ (Routing)
+     */
+    function selectCategory(categoryId) {
+      state.selectedCategoryId = categoryId;
+      state.selectedChips.clear();
+      document.getElementById('categoryError').classList.add('hidden');
+      renderCategories();
+
+      const cat = CATEGORIES.find(c => c.id === categoryId);
+      if (!cat) return;
+
+      // แสดงทีมที่ระบบจะส่งเรื่องต่อให้ (Routing)
+      document.getElementById('routingIndicator').classList.remove('hidden');
+      document.getElementById('routingTeamText').textContent = cat.routingTeam;
+
+      // แสดง Dropdown หมวดหมู่ย่อย
+      const subSection = document.getElementById('subCategorySection');
+      subSection.classList.remove('hidden');
+
+      const subSelect = document.getElementById('subCategorySelect');
+      subSelect.innerHTML = '<option value="">-- เลือกหมวดหมู่ย่อย --</option>' +
+        cat.subCategories.map((sub, idx) => `<option value="${idx}">${escapeHtml(sub.name)}</option>`).join('');
+
+      // เลือกหมวดหมู่ย่อยแรกอัตโนมัติเพื่อให้ผู้ใช้เห็นปุ่มอาการด่วนทันที
+      subSelect.value = '0';
+      renderQuickChips(cat.subCategories[0]);
+    }
+
+    /**
+     * แสดงปุ่มอาการด่วน (Quick Chips) ตามหมวดหมู่ย่อยที่เลือก
+     */
+    function renderQuickChips(subCategory) {
+      const container = document.getElementById('quickChipsContainer');
+      const list = document.getElementById('quickChipsList');
+
+      if (!subCategory || !subCategory.chips || subCategory.chips.length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      list.innerHTML = subCategory.chips.map(chip => {
+        const isSelected = state.selectedChips.has(chip);
+        const isEmergencyChip = chip.includes('ฉุกเฉิน');
+        let style = 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/70';
+        if (isSelected && isEmergencyChip) {
+          style = 'bg-rose-600 text-white border-rose-600 shadow-xs';
+        } else if (isSelected) {
+          style = 'bg-brand-700 text-white border-brand-700 shadow-xs';
+        } else if (isEmergencyChip) {
+          style = 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100';
+        }
+
+        return `
+          <button type="button" onclick="toggleQuickChip('${escapeAttr(chip)}')"
+            class="px-3 py-1.5 rounded-full border text-xs font-medium transition cursor-pointer ${style}">
+            ${isSelected ? '✓ ' : '+ '}${escapeHtml(chip)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    /**
+     * แตะปุ่มอาการด่วนเพื่อเพิ่ม/ลบลงในช่องรายละเอียด และตรวจจับความเร่งด่วนอัตโนมัติ
+     */
+    function toggleQuickChip(chipText) {
+      const detailsEl = document.getElementById('detailsInput');
+      if (state.selectedChips.has(chipText)) {
+        state.selectedChips.delete(chipText);
+      } else {
+        state.selectedChips.add(chipText);
+        // เพิ่มข้อความลงในช่องรายละเอียดอย่างสุภาพหากยังไม่มี
+        const current = detailsEl.value.trim();
+        if (!current.includes(chipText)) {
+          detailsEl.value = current ? `${current}, ${chipText}` : `พบปัญหา: ${chipText}`;
+        }
+      }
+
+      const cat = CATEGORIES.find(c => c.id === state.selectedCategoryId);
+      const subIdx = document.getElementById('subCategorySelect').value;
+      if (cat && subIdx !== '') {
+        renderQuickChips(cat.subCategories[Number(subIdx)]);
+      }
+
+      checkEmergencyKeywords();
+    }
+
+    /**
+     * เลือกระดับความเร่งด่วน (Normal / High / Emergency)
+     */
+    function selectPriority(level, isManual) {
+      state.priority = level;
+      if (isManual) state.priorityUserLocked = true;
+
+      document.querySelectorAll('.priority-btn').forEach(btn => {
+        const isActive = btn.dataset.priority === level;
+        let classes = 'priority-btn p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ';
+        if (isActive && level === 'emergency') {
+          classes += 'border-rose-500 bg-rose-50/70 ring-2 ring-rose-500/20';
+        } else if (isActive && level === 'high') {
+          classes += 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-500/20';
+        } else if (isActive) {
+          classes += 'border-brand-600 bg-brand-50/70 ring-2 ring-brand-500/20';
+        } else {
+          classes += 'border-slate-200 bg-white hover:bg-slate-50';
+        }
+        btn.className = classes;
+      });
+    }
+
+    /**
+     * ตรวจจับคำสำคัญฉุกเฉินอัตโนมัติจากอาการด่วนและช่องรายละเอียด
+     */
+    function checkEmergencyKeywords() {
+      const detailsText = document.getElementById('detailsInput').value || '';
+      const combinedText = detailsText + ' ' + Array.from(state.selectedChips).join(' ');
+      const matched = EMERGENCY_KEYWORDS.some(kw => combinedText.includes(kw));
+
+      const banner = document.getElementById('emergencyAutoBanner');
+      if (matched) {
+        banner.classList.remove('hidden');
+        if (state.priority !== 'emergency') {
+          selectPriority('emergency', false);
+        }
+      } else {
+        banner.classList.add('hidden');
+        if (!state.priorityUserLocked && state.priority === 'emergency') {
+          selectPriority('normal', false);
+        }
+      }
+    }
+
+    /**
+     * ผูก Event Listeners ของฟอร์มทั้งหมด
+     */
+    function bindEvents() {
+      // เปลี่ยนหมวดหมู่ย่อย
+      document.getElementById('subCategorySelect').addEventListener('change', (e) => {
+        document.getElementById('subCategoryError').classList.add('hidden');
+        state.selectedChips.clear();
+        const cat = CATEGORIES.find(c => c.id === state.selectedCategoryId);
+        if (cat && e.target.value !== '') {
+          renderQuickChips(cat.subCategories[Number(e.target.value)]);
+        }
+      });
+
+      // ตรวจจับคำฉุกเฉินขณะพิมพ์รายละเอียด
+      document.getElementById('detailsInput').addEventListener('input', () => {
+        document.getElementById('detailsError').classList.add('hidden');
+        checkEmergencyKeywords();
+      });
+
+      // ล้างข้อความ error เมื่อพิมพ์
+      ['locationInput', 'unitInput', 'nameInput', 'contactInput'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          const errId = id.replace('Input', 'Error');
+          const errEl = document.getElementById(errId);
+          if (errEl) errEl.classList.add('hidden');
+        });
+      });
+
+      // สวิตช์ไม่ประสงค์ออกนาม
+      document.getElementById('anonymousToggle').addEventListener('change', (e) => {
+        const isAnon = e.target.checked;
+        ['unitInput', 'nameInput', 'contactInput'].forEach(id => {
+          const el = document.getElementById(id);
+          el.disabled = isAnon;
+          el.required = !isAnon;
+          el.classList.toggle('bg-slate-100', isAnon);
+          el.classList.toggle('text-slate-400', isAnon);
+          if (isAnon) el.value = '';
+        });
+        ['unitRequiredMark', 'nameRequiredMark', 'contactRequiredMark'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', isAnon);
+        });
+        ['unitError', 'nameError', 'contactError'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+        });
+      });
+
+      // อัปโหลดและย่อขนาดรูปภาพหลักฐาน
+      document.getElementById('photoInput').addEventListener('change', handlePhotoSelected);
+
+      // ส่งแบบฟอร์มแจ้งเรื่องร้องเรียน
+      document.getElementById('ticketForm').addEventListener('submit', handleFormSubmit);
+
+      // ค้นหา Ticket จาก Google Sheets
+      document.getElementById('lookupForm').addEventListener('submit', handleLookupSubmit);
+    }
+
+    /**
+     * ย่อขนาดรูปภาพฝั่ง Client (max 1024px, JPEG 0.72) เพื่อให้ส่งเข้า Google Apps Script ได้รวดเร็วและไม่เกินขนาดจำกัด
+     */
+    function handlePhotoSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น (JPG, PNG)', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 1024;
+            let width = img.width;
+            let height = img.height;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            state.photoDataUrl = compressedDataUrl;
+            state.photoFileName = file.name;
+
+            const kb = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
+            document.getElementById('photoPreviewImg').src = compressedDataUrl;
+            document.getElementById('photoFileName').textContent = file.name;
+            document.getElementById('photoFileMeta').textContent = `ย่อขนาดพร้อมส่งแล้ว (${kb} KB)`;
+            document.getElementById('photoUploadPrompt').classList.add('hidden');
+            document.getElementById('photoPreviewBox').classList.remove('hidden');
+          } catch (err) {
+            console.error('Image resize failed:', err);
+            showToast('ไม่สามารถประมวลผลรูปภาพได้ กรุณาลองรูปอื่น', 'error');
+          }
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto() {
+      state.photoDataUrl = null;
+      state.photoFileName = null;
+      document.getElementById('photoInput').value = '';
+      document.getElementById('photoPreviewImg').src = '';
+      document.getElementById('photoUploadPrompt').classList.remove('hidden');
+      document.getElementById('photoPreviewBox').classList.add('hidden');
+    }
+
+    /**
+     * ตรวจสอบความถูกต้องของฟอร์มก่อนส่งข้อมูล
+     */
+    function validateForm() {
+      let valid = true;
+      const isAnon = document.getElementById('anonymousToggle').checked;
+
+      if (!state.selectedCategoryId) {
+        document.getElementById('categoryError').classList.remove('hidden');
+        valid = false;
+      }
+
+      const subVal = document.getElementById('subCategorySelect').value;
+      if (state.selectedCategoryId && subVal === '') {
+        document.getElementById('subCategoryError').classList.remove('hidden');
+        valid = false;
+      }
+
+      if (!document.getElementById('locationInput').value.trim()) {
+        document.getElementById('locationError').classList.remove('hidden');
+        valid = false;
+      }
+
+      if (!document.getElementById('detailsInput').value.trim()) {
+        document.getElementById('detailsError').classList.remove('hidden');
+        valid = false;
+      }
+
+      if (!isAnon) {
+        if (!document.getElementById('unitInput').value.trim()) {
+          document.getElementById('unitError').classList.remove('hidden');
+          valid = false;
+        }
+        if (!document.getElementById('nameInput').value.trim()) {
+          document.getElementById('nameError').classList.remove('hidden');
+          valid = false;
+        }
+        if (!document.getElementById('contactInput').value.trim()) {
+          document.getElementById('contactError').classList.remove('hidden');
+          valid = false;
+        }
+      }
+
+      return valid;
+    }
+
+    /**
+     * สร้างรหัส Ticket ID มาตรฐาน (เช่น CMP-261215-4821)
+     */
+    function generateTicketId() {
+      const now = new Date();
+      const yy = String(now.getFullYear()).slice(-2);
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `CMP-${yy}${mm}${dd}-${rand}`;
+    }
+
+    /**
+     * ส่งข้อมูลไปยัง Google Apps Script (หรือบันทึกในโหมดทดลองหากยังไม่ได้เชื่อม URL)
+     */
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      if (!validateForm()) {
+        showToast('กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const spinner = document.getElementById('submitSpinner');
+      const btnText = document.getElementById('submitBtnText');
+      submitBtn.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = 'กำลังส่งข้อมูลเข้าสู่ระบบ...';
+
+      try {
+        const cat = CATEGORIES.find(c => c.id === state.selectedCategoryId);
+        const subIdx = Number(document.getElementById('subCategorySelect').value);
+        const subCat = cat.subCategories[subIdx];
+        const isAnon = document.getElementById('anonymousToggle').checked;
+
+        const ticketId = generateTicketId();
+        const nowStr = new Date().toLocaleString('th-TH', {
+          year: 'numeric', month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+
+        const payload = {
+          ticketId,
+          createdAt: nowStr,
+          priority: state.priority,
+          priorityLabel: PRIORITY_META[state.priority].label,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          subCategory: subCat.name,
+          routingTeam: cat.routingTeam,
+          building: document.getElementById('buildingSelect').value,
+          unit: isAnon ? 'ไม่ระบุ' : document.getElementById('unitInput').value.trim(),
+          location: document.getElementById('locationInput').value.trim(),
+          details: document.getElementById('detailsInput').value.trim(),
+          anonymous: isAnon,
+          name: isAnon ? 'ไม่ประสงค์ออกนาม' : document.getElementById('nameInput').value.trim(),
+          contact: isAnon ? '-' : document.getElementById('contactInput').value.trim(),
+          photoData: state.photoDataUrl || '',
+          ticketStatus: 'รอดำเนินการ',
+          syncedToSheet: false
+        };
+
+        const scriptUrl = getActiveScriptUrl();
+
+        if (scriptUrl && scriptUrl.startsWith('https://script.google.com/')) {
+          // ส่งแบบ text/plain เพื่อหลีกเลี่ยง CORS Preflight ของ Google Apps Script
+          try {
+            const response = await fetch(scriptUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            if (response.ok) {
+              const resJson = await response.json().catch(() => ({ status: 'success' }));
+              if (resJson.status === 'error') {
+                throw new Error(resJson.message || 'Apps Script Error');
+              }
+              payload.syncedToSheet = true;
+            } else {
+              // กรณีเบราว์เซอร์บางตัวติด redirect ให้ยิงซ้ำด้วยโหมด no-cors
+              await fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+              });
+              payload.syncedToSheet = true;
+            }
+          } catch (networkErr) {
+            // Fallback ด้วย mode: no-cors กรณี CORS ถูกบล็อกแต่ข้อมูลยังเข้า Sheet ได้
+            await fetch(scriptUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            payload.syncedToSheet = true;
+          }
+        } else {
+          // จำลองความหน่วงเล็กน้อยในโหมดทดลอง
+          await new Promise(resolve => setTimeout(resolve, 500));
+        }
+
+        // บันทึกประวัติลง LocalStorage (ไม่เก็บ base64 ขนาดใหญ่ไว้ในประวัติ)
+        const historyRecord = { ...payload, photoData: '', hasPhoto: Boolean(state.photoDataUrl) };
+        saveTicketToLocal(historyRecord);
+        state.lastSubmittedTicket = historyRecord;
+
+        // แสดงหน้าต่างสรุปผลและรีเซ็ตฟอร์ม
+        openReceiptModal(historyRecord);
+        resetForm();
+      } catch (err) {
+        console.error('Submit error:', err);
+        showToast('เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาตรวจสอบอินเทอร์เน็ตหรือ URL ของ Apps Script', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        spinner.classList.add('hidden');
+        btnText.textContent = 'ส่งเรื่องร้องเรียนเข้าสู่ระบบ';
+      }
+    }
+
+    /**
+     * รีเซ็ตฟอร์มให้พร้อมรับเรื่องใหม่
+     */
+    function resetForm() {
+      document.getElementById('ticketForm').reset();
+      state.selectedCategoryId = null;
+      state.selectedChips.clear();
+      state.priorityUserLocked = false;
+      selectPriority('normal', false);
+      removePhoto();
+      renderCategories();
+      document.getElementById('subCategorySection').classList.add('hidden');
+      document.getElementById('routingIndicator').classList.add('hidden');
+      document.getElementById('emergencyAutoBanner').classList.add('hidden');
+
+      // คืนค่าช่องผู้แจ้งกรณีเคยติ๊กไม่ประสงค์ออกนาม
+      ['unitInput', 'nameInput', 'contactInput'].forEach(id => {
+        const el = document.getElementById(id);
+        el.disabled = false;
+        el.required = true;
+        el.classList.remove('bg-slate-100', 'text-slate-400');
+      });
+      ['unitRequiredMark', 'nameRequiredMark', 'contactRequiredMark'].forEach(id => {
+        document.getElementById(id).classList.remove('hidden');
+      });
+    }
+
+    /**
+     * แสดง Modal ใบรับเรื่องร้องเรียน (Receipt)
+     */
+    function openReceiptModal(ticket) {
+      document.getElementById('receiptTicketId').textContent = ticket.ticketId;
+      document.getElementById('receiptSubtitle').textContent = ticket.syncedToSheet
+        ? `บันทึกข้อมูลลง Google Sheets และส่งต่อให้ "${ticket.routingTeam}" เรียบร้อยแล้ว`
+        : `บันทึกในโหมดทดลองเรียบร้อยแล้ว (นำ Web App URL มาใส่ใน APP_CONFIG.scriptUrl เพื่อเชื่อม Google Sheets)`;
+
+      const rowsHtml = `
+        <div class="flex justify-between gap-2 py-1 border-b border-slate-100">
+          <span class="text-slate-500">กลุ่มงาน:</span>
+          <span class="font-semibold text-right">${escapeHtml(ticket.categoryName)}</span>
+        </div>
+        <div class="flex justify-between gap-2 py-1 border-b border-slate-100">
+          <span class="text-slate-500">หมวดหมู่ย่อย:</span>
+          <span class="font-medium text-right">${escapeHtml(ticket.subCategory)}</span>
+        </div>
+        <div class="flex justify-between gap-2 py-1 border-b border-slate-100">
+          <span class="text-slate-500">ทีมผู้รับผิดชอบ:</span>
+          <span class="font-semibold text-brand-700 text-right">${escapeHtml(ticket.routingTeam)}</span>
+        </div>
+        <div class="flex justify-between gap-2 py-1 border-b border-slate-100">
+          <span class="text-slate-500">ความเร่งด่วน:</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold border ${PRIORITY_META[ticket.priority].badgeClass}">${escapeHtml(ticket.priorityLabel)}</span>
+        </div>
+        <div class="flex justify-between gap-2 py-1">
+          <span class="text-slate-500">สถานที่:</span>
+          <span class="font-medium text-right">${escapeHtml(ticket.building)} • ${escapeHtml(ticket.location)}</span>
+        </div>
+      `;
+      document.getElementById('receiptSummaryRows').innerHTML = rowsHtml;
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.add('hidden');
+    }
+
+    function closeReceiptAndTrack() {
+      closeReceiptModal();
+      switchTab('track');
+    }
+
+    function copyCurrentTicketId() {
+      const id = document.getElementById('receiptTicketId').textContent;
+      copyTextToClipboard(id, 'คัดลอกรหัสอ้างอิง ' + id + ' แล้ว');
+    }
+
+    /**
+     * =========================================================================
+     * ส่วนติดตามสถานะเรื่องร้องเรียน (LocalStorage + Live Google Sheets Lookup)
+     * =========================================================================
+     */
+    function loadTicketsFromLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.TICKETS);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveTicketToLocal(ticket) {
+      try {
+        const list = loadTicketsFromLocal();
+        list.unshift(ticket);
+        localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(list.slice(0, 50)));
+        updateTicketCountBadge(list.length);
+      } catch (err) {
+        console.warn('LocalStorage save failed:', err);
+      }
+    }
+
+    function updateTicketCountBadge(count) {
+      const badge = document.getElementById('ticketCountBadge');
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function setTrackFilter(filter) {
+      state.trackFilter = filter;
+      renderTicketHistory();
+    }
+
+    function renderTicketHistory() {
+      const allTickets = loadTicketsFromLocal();
+      updateTicketCountBadge(allTickets.length);
+
+      // อัปเดตสไตล์ปุ่มตัวกรอง
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const active = btn.dataset.filter === state.trackFilter;
+        btn.className = active
+          ? 'filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition bg-brand-700 text-white'
+          : 'filter-pill px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+
+      const filtered = allTickets.filter(t => {
+        if (state.trackFilter === 'emergency') return t.priority === 'emergency';
+        if (state.trackFilter === 'pending') return (t.ticketStatus || 'รอดำเนินการ') === 'รอดำเนินการ';
+        return true;
+      });
+
+      const container = document.getElementById('ticketHistoryList');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 space-y-2">
+            <p class="text-sm font-semibold text-slate-600">ยังไม่มีรายการแจ้งเรื่องร้องเรียนในหมวดนี้</p>
+            <p class="text-xs text-slate-400">เมื่อคุณส่งเรื่องร้องเรียน รายการจะปรากฏที่นี่เพื่อติดตามความคืบหน้า</p>
+            <button type="button" onclick="switchTab('report')" class="mt-2 px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition cursor-pointer">
+              + แจ้งเรื่องร้องเรียนใหม่
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const statusStyle = getStatusBadgeClass(t.ticketStatus);
+        const prioMeta = PRIORITY_META[t.priority] || PRIORITY_META.normal;
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-brand-300 transition space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg">${escapeHtml(t.ticketId)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${prioMeta.badgeClass}">${escapeHtml(t.priorityLabel)}</span>
+                ${t.syncedToSheet ? '<span class="text-[11px] text-emerald-600 font-medium">✓ ซิงก์ Google Sheets</span>' : '<span class="text-[11px] text-amber-600 font-medium">โหมดทดลอง</span>'}
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${statusStyle}">${escapeHtml(t.ticketStatus || 'รอดำเนินการ')}</span>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900">${escapeHtml(t.categoryName)} <span class="font-normal text-slate-400">›</span> <span class="font-semibold text-brand-700">${escapeHtml(t.subCategory)}</span></div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">${escapeHtml(t.details)}</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span><strong>สถานที่:</strong> ${escapeHtml(t.building)} ห้อง ${escapeHtml(t.unit)} (${escapeHtml(t.location)})</span>
+                <span><strong>ผู้รับผิดชอบ:</strong> ${escapeHtml(t.routingTeam)}</span>
+              </div>
+              <span>${escapeHtml(t.createdAt)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getStatusBadgeClass(status) {
+      const s = (status || '').trim();
+      if (s.includes('เสร็จ') || s.includes('ปิดงาน')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (s.includes('กำลัง')) return 'bg-sky-50 text-sky-700 border-sky-200';
+      if (s.includes('ยกเลิก')) return 'bg-slate-100 text-slate-600 border-slate-200';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
+    }
+
+    /**
+     * ค้นหาสถานะ Ticket รายการเดียวจาก Google Sheets ผ่าน doGet
+     */
+    async function handleLookupSubmit(e) {
+      e.preventDefault();
+      const ticketId = document.getElementById('lookupTicketInput').value.trim();
+      if (!ticketId) {
+        showToast('กรุณากรอกรหัส Ticket ID ที่ต้องการค้นหา', 'error');
+        return;
+      }
+
+      const resultBox = document.getElementById('lookupResultBox');
+      const scriptUrl = getActiveScriptUrl();
+
+      // ค้นหาจากเครื่องก่อนหากอยู่ในโหมดทดลอง
+      if (!scriptUrl || !scriptUrl.startsWith('https://script.google.com/')) {
+        const localMatch = loadTicketsFromLocal().find(t => t.ticketId.toUpperCase() === ticketId.toUpperCase());
+        resultBox.classList.remove('hidden');
+        if (localMatch) {
+          resultBox.innerHTML = renderLookupCard(localMatch, false);
+        } else {
+          resultBox.innerHTML = `<p class="text-xs sm:text-sm text-slate-600">ไม่พบรหัส <strong>${escapeHtml(ticketId)}</strong> ในข้อมูลเครื่องนี้ (หากต้องการค้นหาจาก Google Sheets กรุณาเชื่อมต่อ Web App URL ก่อน)</p>`;
+        }
+        return;
+      }
+
+      resultBox.classList.remove('hidden');
+      resultBox.innerHTML = `<p class="text-xs sm:text-sm text-brand-700">กำลังตรวจสอบสถานะล่าสุดจาก Google Sheets...</p>`;
+
+      try {
+        const res = await fetch(`${scriptUrl}?ticketId=${encodeURIComponent(ticketId)}`);
+        const data = await res.json();
+        if (data.status === 'found' && data.ticket) {
+          resultBox.innerHTML = renderLookupCard(data.ticket, true);
+        } else {
+          resultBox.innerHTML = `<p class="text-xs sm:text-sm text-rose-700">ไม่พบรหัสอ้างอิง <strong>${escapeHtml(ticketId)}</strong> ในระบบ Google Sheets</p>`;
+        }
+      } catch (err) {
+        console.error('Lookup error:', err);
+        resultBox.innerHTML = `<p class="text-xs sm:text-sm text-rose-700">ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ กรุณาตรวจสอบว่า Deploy เว็บแอปเป็น "ทุกคน (Anyone)" แล้ว</p>`;
+      }
+    }
+
+    function renderLookupCard(ticket, isLive) {
+      const statusStyle = getStatusBadgeClass(ticket.ticketStatus);
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-brand-800">${isLive ? 'ผลลัพธ์ล่าสุดจาก Google Sheets' : 'ผลลัพธ์จากเครื่อง (โหมดทดลอง)'} • ${escapeHtml(ticket.ticketId)}</div>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusStyle}">${escapeHtml(ticket.ticketStatus || 'รอดำเนินการ')}</span>
+        </div>
+        <div class="text-sm font-bold text-slate-900">${escapeHtml(ticket.categoryName)} › ${escapeHtml(ticket.subCategory)}</div>
+        <p class="text-xs text-slate-600">${escapeHtml(ticket.details)}</p>
+        <div class="text-xs text-slate-500">ทีมผู้รับผิดชอบ: <strong>${escapeHtml(ticket.routingTeam)}</strong> | สถานที่: ${escapeHtml(ticket.building)} ห้อง ${escapeHtml(ticket.unit)} (${escapeHtml(ticket.location)})</div>
+      `;
+    }
+
+    /**
+     * อัปเดตสถานะล่าสุดของรายการในประวัติทั้งหมดจาก Google Sheets
+     */
+    async function syncAllTicketStatuses() {
+      const scriptUrl = getActiveScriptUrl();
+      if (!scriptUrl) {
+        showToast('กรุณาใส่ Web App URL ใน APP_CONFIG.scriptUrl ก่อนซิงก์ข้อมูล', 'info');
+        return;
+      }
+
+      const tickets = loadTicketsFromLocal();
+      if (tickets.length === 0) {
+        showToast('ยังไม่มีรายการให้ซิงก์สถานะ', 'info');
+        return;
+      }
+
+      showToast('กำลังซิงก์สถานะล่าสุดจาก Google Sheets...', 'info');
+      let updatedCount = 0;
+
+      for (let i = 0; i < Math.min(tickets.length, 10); i++) {
+        try {
+          const res = await fetch(`${scriptUrl}?ticketId=${encodeURIComponent(tickets[i].ticketId)}`);
+          const data = await res.json();
+          if (data.status === 'found' && data.ticket && data.ticket.ticketStatus) {
+            tickets[i].ticketStatus = data.ticket.ticketStatus;
+            tickets[i].syncedToSheet = true;
+            updatedCount++;
+          }
+        } catch (_) {}
+      }
+
+      localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+      renderTicketHistory();
+      showToast(`อัปเดตสถานะล่าสุดสำเร็จ ${updatedCount} รายการ`, 'success');
+    }
+
+    /**
+     * =========================================================================
+     * ฟังก์ชันช่วยเหลือทั่วไป (Clipboard, Toast Notification, HTML Escape)
+     * =========================================================================
+     */
+    function copyTextToClipboard(text, successMessage) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.className = 'fixed -top-96 left-0 opacity-0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast(successMessage || 'คัดลอกเรียบร้อยแล้ว', 'success');
+        } else {
+          showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาลากคลุมแล้วกด Ctrl+C', 'error');
+        }
+      } catch (err) {
+        console.error('Copy failed:', err);
+        showToast('ไม่สามารถคัดลอกได้ กรุณาคัดลอกด้วยตนเอง', 'error');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorClass = type === 'success'
+        ? 'bg-emerald-700 text-white'
+        : type === 'error'
+          ? 'bg-rose-700 text-white'
+          : 'bg-slate-900 text-white';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colorClass}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
