@@ -93,7 +93,7 @@
       <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
       </svg>
-      <span><strong>โหมดทดลองใช้งาน (Demo Mode):</strong> ยังไม่ได้ใส่ Web App URL ใน <code class="px-1 py-0.5 bg-amber-100 rounded font-mono">APP_CONFIG.scriptUrl</code> ข้อมูลจะบันทึกเฉพาะในเบราว์เซอร์นี้เท่านั้น</span>
+      <span><strong>โหมดทดลองใช้งาน (Demo Mode):</strong> ยังไม่ได้ใส่ Web App URL ใน <code class="px-1 py-0.5 bg-amber-100 rounded font-mono">https://script.google.com/macros/s/AKfycbyfIQHN98PaD6p84-THS8CmTxavWY6U4UbIhGNlxvca45TYghVcBhL5Xrq2IpvEkZEa8Q/exec</code> ข้อมูลจะบันทึกเฉพาะในเบราว์เซอร์นี้เท่านั้น</span>
     </div>
   </div>
 
@@ -711,7 +711,7 @@
      * ตรวจสอบและคืนค่า Google Apps Script Web App URL ที่ใช้งานได้จริง
      */
     function getActiveScriptUrl() {
-      const url = (APP_CONFIG.scriptUrl || '').trim();
+      const url = (https://script.google.com/macros/s/AKfycbyfIQHN98PaD6p84-THS8CmTxavWY6U4UbIhGNlxvca45TYghVcBhL5Xrq2IpvEkZEa8Q/exec || '').trim();
       return url.startsWith('https://script.google.com/') ? url : '';
     }
 
@@ -1240,7 +1240,7 @@
       document.getElementById('receiptTicketId').textContent = ticket.ticketId;
       document.getElementById('receiptSubtitle').textContent = ticket.syncedToSheet
         ? `บันทึกข้อมูลลง Google Sheets และส่งต่อให้ "${ticket.routingTeam}" เรียบร้อยแล้ว`
-        : `บันทึกในโหมดทดลองเรียบร้อยแล้ว (นำ Web App URL มาใส่ใน APP_CONFIG.scriptUrl เพื่อเชื่อม Google Sheets)`;
+        : `บันทึกในโหมดทดลองเรียบร้อยแล้ว (นำ Web App URL มาใส่ใน https://script.google.com/macros/s/AKfycbyfIQHN98PaD6p84-THS8CmTxavWY6U4UbIhGNlxvca45TYghVcBhL5Xrq2IpvEkZEa8Q/exec เพื่อเชื่อม Google Sheets)`;
 
       const rowsHtml = `
         <div class="flex justify-between gap-2 py-1 border-b border-slate-100">
@@ -1453,7 +1453,7 @@
     async function syncAllTicketStatuses() {
       const scriptUrl = getActiveScriptUrl();
       if (!scriptUrl) {
-        showToast('กรุณาใส่ Web App URL ใน APP_CONFIG.scriptUrl ก่อนซิงก์ข้อมูล', 'info');
+        showToast('กรุณาใส่ Web App URL ใน https://script.google.com/macros/s/AKfycbyfIQHN98PaD6p84-THS8CmTxavWY6U4UbIhGNlxvca45TYghVcBhL5Xrq2IpvEkZEa8Q/exec ก่อนซิงก์ข้อมูล', 'info');
         return;
       }
 
