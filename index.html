@@ -56,7 +56,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-up {
-      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .tap-highlight-none {
       -webkit-tap-highlight-color: transparent;
@@ -100,7 +100,7 @@
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
           </svg>
-          <span>แจ้งเรื่อง</span>
+          <span>หน้าหลัก / แจ้งเรื่อง</span>
         </button>
         <button type="button" data-tab="track" onclick="switchTab('track')"
           class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5">
@@ -119,7 +119,7 @@
         </button>
       </nav>
 
-      <!-- ปุ่มโทรฉุกเฉินด่วนบนมือถือ (กดง่ายในคลิกเดียว) -->
+      <!-- ปุ่มโทรฉุกเฉินด่วนบนมือถือ -->
       <a id="headerEmergencyMobileBtn" href="tel:020000000"
         class="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition shrink-0">
         <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -162,7 +162,7 @@
       </div>
     </div>
 
-    <!-- หน้าจอแจ้งให้เข้าสู่ระบบลูกบ้านก่อนใช้งาน (พร้อมรูปภาพอาคารโครงการ) -->
+    <!-- หน้าจอแจ้งให้เข้าสู่ระบบลูกบ้านก่อนใช้งาน -->
     <section id="residentAuthGate" class="hidden max-w-lg mx-auto my-4 bg-white rounded-3xl border border-slate-200/90 shadow-soft overflow-hidden animate-fade-up">
       <div class="relative h-52 sm:h-56 w-full bg-slate-900 overflow-hidden">
         <img src="https://www.condonayoo.com/wp-content/uploads/2017/05/Chateau-In-Town-Pinklao.jpg"
@@ -239,24 +239,22 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TAB 1: ฟอร์มแจ้งเรื่องร้องเรียน (Submit Ticket View)                    -->
+    <!-- TAB 1: หน้าหลัก — แสดงแบนเนอร์ + ปุ่มเริ่มแจ้งเรื่อง + รายการที่คุณแจ้งไว้ -->
     <!-- ===================================================================== -->
     <section id="view-report" class="space-y-6 animate-fade-up">
 
-      <!-- แบนเนอร์ภาพอาคารคอนโดมิเนียมระดับพรีเมียมพร้อมปุ่มลัดและสายด่วน -->
+      <!-- แบนเนอร์ภาพอาคารคอนโดมิเนียม + ปุ่มเริ่มแจ้งเรื่องแบบ Pop-up ทีละขั้นตอน -->
       <div class="relative rounded-3xl overflow-hidden shadow-soft border border-slate-200/80 bg-slate-900 text-white">
-        <!-- ภาพอาคาร Chateau In Town Pinklao -->
         <img src="https://www.condonayoo.com/wp-content/uploads/2017/05/Chateau-In-Town-Pinklao.jpg"
              alt="อาคารโครงการ Chateau In Town Pinklao"
              onerror="this.onerror=null;this.src='https://placehold.co/1200x520/0f172a/e2e8f0?text=Chateau+In+Town+Pinklao';"
              class="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]">
-        <!-- ชั้นไล่เฉดสีหรูหราเพื่อให้อ่านตัวอักษรคมชัดทุกหน้าจอ -->
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/75 to-slate-900/45"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-brand-950/80 via-slate-950/40 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-950/85 via-slate-950/45 to-transparent"></div>
 
-        <div class="relative z-10 p-5 sm:p-8 space-y-6">
-          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-            <div class="space-y-3 max-w-2xl">
+        <div class="relative z-10 p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <div class="space-y-3.5 max-w-2xl">
               <div class="flex flex-wrap items-center gap-2">
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-gold-100 text-xs font-semibold backdrop-blur-md">
                   <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -271,11 +269,32 @@
                 แจ้งซ่อม แจ้งเรื่องร้องเรียน<br class="hidden sm:inline"> และดูแลความเรียบร้อยในโครงการ
               </h2>
               <p class="text-slate-200 text-xs sm:text-sm leading-relaxed max-w-xl">
-                แตะเลือกหมวดหมู่ปัญหาด้านล่าง ระบบจะส่งเรื่องตรงถึงฝ่ายช่าง แม่บ้าน รปภ. หรือผู้จัดการอาคาร พร้อมออกรหัสติดตามผลและรับคำตอบกลับได้ทันที
+                กดปุ่มแจ้งเรื่องด้านล่างเพื่อเลือกหมวดหมู่ปัญหา ระบบจะส่งเรื่องตรงถึงฝ่ายช่าง แม่บ้าน รปภ. หรือผู้จัดการอาคาร พร้อมออกรหัสติดตามผลและรับคำตอบกลับได้ทันที
               </p>
+
+              <!-- ปุ่มเริ่มแจ้งเรื่อง (กดแล้วเด้ง Pop-up Step-by-Step) -->
+              <div class="pt-2 flex flex-wrap items-center gap-3">
+                <button type="button" onclick="openReportWizard()"
+                  class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-brand-500 via-brand-600 to-emerald-600 hover:from-brand-400 hover:to-emerald-500 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-xl shadow-brand-950/40 ring-2 ring-white/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                  <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                  </svg>
+                  <span>เริ่มแจ้งซ่อม / แจ้งเรื่องร้องเรียน</span>
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                  </svg>
+                </button>
+                <button type="button" onclick="switchTab('track')"
+                  class="w-full sm:w-auto px-5 py-4 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-sm backdrop-blur-md transition flex items-center justify-center gap-2 cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                  </svg>
+                  <span>ค้นหาด้วยรหัส Ticket ID</span>
+                </button>
+              </div>
             </div>
 
-            <!-- การ์ดสายด่วนฉุกเฉิน 24 ชม. (กดโทรได้ทันที) -->
+            <!-- การ์ดสายด่วนฉุกเฉิน 24 ชม. -->
             <a id="emergencyPhoneLink" href="tel:020000000"
               class="group bg-white/15 hover:bg-white/20 backdrop-blur-md border border-white/25 rounded-2xl p-4 shrink-0 flex items-center gap-3.5 shadow-lg transition">
               <div class="w-12 h-12 rounded-xl bg-rose-500/30 border border-rose-300/40 text-rose-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
@@ -290,269 +309,8 @@
               </div>
             </a>
           </div>
-
-          <!-- แถบแสดงความคืบหน้า 3 ขั้นตอน -->
-          <div class="pt-4 border-t border-white/15 grid grid-cols-3 gap-2 text-[11px] sm:text-xs text-slate-200">
-            <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-2.5 py-2 rounded-xl border border-white/10">
-              <span id="stepBadge1" class="w-6 h-6 rounded-full bg-brand-500 text-white font-bold flex items-center justify-center text-xs shrink-0">1</span>
-              <span class="truncate font-medium">เลือกกลุ่มปัญหา</span>
-            </div>
-            <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-2.5 py-2 rounded-xl border border-white/10">
-              <span id="stepBadge2" class="w-6 h-6 rounded-full bg-white/20 text-slate-200 font-bold flex items-center justify-center text-xs shrink-0">2</span>
-              <span class="truncate font-medium">รายละเอียด &amp; รูป</span>
-            </div>
-            <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-2.5 py-2 rounded-xl border border-white/10">
-              <span id="stepBadge3" class="w-6 h-6 rounded-full bg-white/20 text-slate-200 font-bold flex items-center justify-center text-xs shrink-0">3</span>
-              <span class="truncate font-medium">ยืนยัน &amp; ส่งเรื่อง</span>
-            </div>
-          </div>
         </div>
       </div>
-
-      <!-- แบบฟอร์มรับเรื่องร้องเรียน -->
-      <form id="ticketForm" class="space-y-5 sm:space-y-6" novalidate>
-
-        <!-- ส่วนที่ 1: เลือกกลุ่มงานหลัก 7 กลุ่ม -->
-        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-card p-5 sm:p-7 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-2xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center border border-brand-200 shrink-0">1</div>
-              <div>
-                <h3 class="text-base sm:text-lg font-bold text-slate-900">เลือกหมวดหมู่ปัญหาที่พบ <span class="text-rose-500">*</span></h3>
-                <p class="text-xs text-slate-500">แตะเลือก 1 หมวดหมู่ ระบบจะระบุทีมรับผิดชอบให้ทันที</p>
-              </div>
-            </div>
-            <div id="routingIndicator" class="hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-brand-50 border border-brand-200 text-brand-900 text-xs font-semibold">
-              <span class="w-2 h-2 rounded-full bg-brand-600"></span>
-              <span>ส่งตรงถึง: <strong id="routingTeamText">-</strong></span>
-            </div>
-          </div>
-
-          <!-- การ์ดหมวดหมู่หลัก 7 กลุ่ม (ขนาดใหญ่ กดง่ายบนมือถือ) -->
-          <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          <p id="categoryError" class="hidden text-xs text-rose-700 font-semibold bg-rose-50 border border-rose-200 px-4 py-2.5 rounded-xl">กรุณาแตะเลือกหมวดหมู่ปัญหา 1 รายการก่อนดำเนินการต่อ</p>
-
-          <!-- กล่องเลือกหมวดหมู่ย่อย (Sub-category) และปุ่มอาการด่วน -->
-          <div id="subCategorySection" class="hidden pt-5 border-t border-slate-100 space-y-5 animate-fade-up">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="subCategorySelect" class="block text-sm font-bold text-slate-800 mb-2">
-                  หัวข้อย่อยของปัญหา <span class="text-rose-500">*</span>
-                </label>
-                <select id="subCategorySelect" required
-                  class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-white text-sm sm:text-base text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
-                  <option value="">-- เลือกหัวข้อย่อย --</option>
-                </select>
-                <p id="subCategoryError" class="hidden mt-1.5 text-xs text-rose-600 font-medium">กรุณาเลือกหัวข้อย่อย</p>
-              </div>
-              <div>
-                <label for="locationInput" class="block text-sm font-bold text-slate-800 mb-2">
-                  บริเวณ / ชั้น / จุดที่พบปัญหา <span class="text-rose-500">*</span>
-                </label>
-                <input type="text" id="locationInput" required placeholder="เช่น โถงลิฟต์ชั้น 5, ลานจอดรถชั้น 2, ภายในห้องพัก"
-                  class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
-                <p id="locationError" class="hidden mt-1.5 text-xs text-rose-600 font-medium">กรุณาระบุบริเวณที่พบปัญหา</p>
-              </div>
-            </div>
-
-            <!-- ปุ่มเลือกอาการด่วน (Quick Issue Chips กดง่ายไม่ต้องพิมพ์เอง) -->
-            <div id="quickChipsContainer" class="hidden rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
-              <div class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
-                <span>แตะเลือกอาการที่พบ (เติมข้อความให้อัตโนมัติ ลดเวลาพิมพ์):</span>
-              </div>
-              <div id="quickChipsList" class="flex flex-wrap gap-2"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ส่วนที่ 2: ระดับความเร่งด่วน รายละเอียด และรูปภาพ -->
-        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-card p-5 sm:p-7 space-y-5">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-2xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center border border-brand-200 shrink-0">2</div>
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-slate-900">ระดับความเร่งด่วน รายละเอียด และรูปหลักฐาน</h3>
-              <p class="text-xs text-slate-500">ระบบคัดกรองเคสฉุกเฉินอัตโนมัติเพื่อให้เจ้าหน้าที่ช่วยเหลือได้ทันเวลา</p>
-            </div>
-          </div>
-
-          <!-- กล่องแจ้งเตือนอัตโนมัติเมื่อตรวจพบคำสำคัญฉุกเฉิน -->
-          <div id="emergencyAutoBanner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3 animate-fade-up">
-            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-              </svg>
-            </div>
-            <div class="text-xs sm:text-sm text-rose-900 space-y-1">
-              <p class="font-bold">ตรวจพบเคสฉุกเฉิน! ระบบปรับระดับเป็น "ฉุกเฉิน (Emergency)" อัตโนมัติ</p>
-              <p class="text-rose-700">เมื่อกดส่งเรื่อง ระบบจะแจ้งเตือนเจ้าหน้าที่ทันที หรือแตะปุ่มโทรสายด่วน 24 ชม. ด้านบนได้เลยครับ</p>
-            </div>
-          </div>
-
-          <!-- ตัวเลือกระดับความเร่งด่วน 3 ระดับ (ปุ่มใหญ่ กดถนัดนิ้ว) -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="ระดับความเร่งด่วน">
-            <button type="button" data-priority="normal" onclick="selectPriority('normal', true)"
-              class="priority-btn p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3">
-              <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 mt-1 shrink-0 ring-4 ring-emerald-100"></span>
-              <div>
-                <div class="text-sm font-bold text-slate-900">ปกติ (Normal)</div>
-                <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">ตรวจตามรอบงาน 24–48 ชม.</div>
-              </div>
-            </button>
-            <button type="button" data-priority="high" onclick="selectPriority('high', true)"
-              class="priority-btn p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3">
-              <span class="w-3.5 h-3.5 rounded-full bg-amber-500 mt-1 shrink-0 ring-4 ring-amber-100"></span>
-              <div>
-                <div class="text-sm font-bold text-slate-900">ด่วน (High)</div>
-                <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">กระทบการใช้งาน เร่งตรวจวันนี้</div>
-              </div>
-            </button>
-            <button type="button" data-priority="emergency" onclick="selectPriority('emergency', true)"
-              class="priority-btn p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3">
-              <span class="w-3.5 h-3.5 rounded-full bg-rose-600 mt-1 shrink-0 ring-4 ring-rose-100 animate-pulse"></span>
-              <div>
-                <div class="text-sm font-bold text-rose-700">ฉุกเฉิน (Emergency)</div>
-                <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">ลิฟต์ค้าง ท่อแตก ไฟดับ (แจ้งทันที)</div>
-              </div>
-            </button>
-          </div>
-
-          <!-- ช่องกรอกรายละเอียด -->
-          <div>
-            <label for="detailsInput" class="block text-sm font-bold text-slate-800 mb-2">
-              รายละเอียดปัญหา <span class="text-rose-500">*</span>
-            </label>
-            <textarea id="detailsInput" rows="4" required
-              placeholder="อธิบายลักษณะอาการ ช่วงเวลาที่พบ หรือหมายเหตุเพิ่มเติมให้เจ้าหน้าที่..."
-              class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"></textarea>
-            <p id="detailsError" class="hidden mt-1.5 text-xs text-rose-600 font-medium">กรุณาระบุรายละเอียดของปัญหา</p>
-          </div>
-
-          <!-- แนบรูปภาพหลักฐาน (แตะได้ทั้งกรอบบนมือถือ) -->
-          <div class="space-y-2">
-            <label class="block text-sm font-bold text-slate-800">
-              แนบรูปภาพประกอบ <span class="text-xs font-normal text-slate-400">(ไม่บังคับ • ย่อขนาดอัตโนมัติ)</span>
-            </label>
-            <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-4 sm:p-5 transition bg-slate-50/70">
-              <label for="photoInput" id="photoUploadPrompt" class="flex flex-col sm:flex-row items-center justify-between gap-4 cursor-pointer">
-                <div class="flex items-center gap-3.5">
-                  <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-brand-700 shrink-0 shadow-xs">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    </svg>
-                  </div>
-                  <div class="text-center sm:text-left">
-                    <p class="text-sm font-bold text-slate-800">แตะเพื่อถ่ายภาพหรือเลือกรูปจุดที่พบปัญหา</p>
-                    <p class="text-xs text-slate-500">ช่วยให้ทีมช่างประเมินอุปกรณ์และแก้ไขได้ตรงจุดเร็วขึ้น</p>
-                  </div>
-                </div>
-                <span class="px-5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-brand-800 shadow-xs shrink-0">
-                  เลือกรูป / ถ่ายภาพ
-                </span>
-              </label>
-              <input type="file" id="photoInput" accept="image/*" class="hidden">
-
-              <!-- พรีวิวรูปภาพที่เลือก -->
-              <div id="photoPreviewBox" class="hidden flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3.5 min-w-0">
-                  <img id="photoPreviewImg" src="" alt="ภาพตัวอย่างหลักฐาน" class="w-16 h-16 object-cover rounded-xl border border-slate-200 shrink-0 bg-white shadow-xs">
-                  <div class="min-w-0">
-                    <p id="photoFileName" class="text-sm font-bold text-slate-800 truncate">image.jpg</p>
-                    <p id="photoFileMeta" class="text-xs text-emerald-600 font-semibold">พร้อมอัปโหลด</p>
-                  </div>
-                </div>
-                <button type="button" onclick="removePhoto()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer shrink-0">
-                  ลบรูป
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ส่วนที่ 3: ข้อมูลห้องพักและยืนยันการส่ง -->
-        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-card p-5 sm:p-7 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-2xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center border border-brand-200 shrink-0">3</div>
-              <div>
-                <h3 class="text-base sm:text-lg font-bold text-slate-900">ข้อมูลห้องพักและช่องทางติดต่อกลับ</h3>
-                <p class="text-xs text-slate-500">ระบบดึงข้อมูลห้องพักที่คุณเข้าสู่ระบบให้อัตโนมัติ</p>
-              </div>
-            </div>
-            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 px-4 py-2.5 rounded-2xl border border-slate-200 transition">
-              <input type="checkbox" id="anonymousToggle" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 cursor-pointer">
-              <span class="text-xs font-bold text-slate-700">แจ้งแบบไม่ประสงค์ออกนาม</span>
-            </label>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <label for="buildingSelect" class="block text-sm font-bold text-slate-700 mb-1.5">อาคาร / โซน</label>
-              <select id="buildingSelect" class="w-full px-3.5 py-3.5 rounded-2xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
-                <option value="อาคาร A">อาคาร A</option>
-                <option value="อาคาร B">อาคาร B</option>
-                <option value="อาคาร C">อาคาร C</option>
-                <option value="อาคารส่วนกลาง / Clubhouse">อาคารส่วนกลาง / Clubhouse</option>
-                <option value="ลานจอดรถ / ภายนอกอาคาร">ลานจอดรถ / ภายนอกอาคาร</option>
-              </select>
-            </div>
-            <div>
-              <label for="unitInput" class="block text-sm font-bold text-slate-700 mb-1.5">
-                เลขห้องพัก <span id="unitRequiredMark" class="text-rose-500">*</span>
-              </label>
-              <input type="text" id="unitInput" required placeholder="เช่น 88/125"
-                class="w-full px-3.5 py-3.5 rounded-2xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
-              <p id="unitError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุเลขห้องพัก</p>
-            </div>
-            <div>
-              <label for="nameInput" class="block text-sm font-bold text-slate-700 mb-1.5">
-                ชื่อ-นามสกุลผู้แจ้ง <span id="nameRequiredMark" class="text-rose-500">*</span>
-              </label>
-              <input type="text" id="nameInput" required placeholder="ชื่อของคุณ"
-                class="w-full px-3.5 py-3.5 rounded-2xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
-              <p id="nameError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุชื่อผู้แจ้ง</p>
-            </div>
-            <div>
-              <label for="contactInput" class="block text-sm font-bold text-slate-700 mb-1.5">
-                เบอร์โทรติดต่อ <span id="contactRequiredMark" class="text-rose-500">*</span>
-              </label>
-              <input type="text" id="contactInput" required placeholder="08x-xxx-xxxx"
-                class="w-full px-3.5 py-3.5 rounded-2xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
-              <p id="contactError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุช่องทางติดต่อ</p>
-            </div>
-          </div>
-
-          <!-- กล่องแสดง Error เฉพาะตอนส่งฟอร์มไม่สำเร็จ -->
-          <div id="submitErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-800 space-y-1">
-            <div class="font-bold text-rose-700">ส่งข้อมูลไม่สำเร็จ (ยังไม่ได้บันทึกลง Google Sheets)</div>
-            <p id="submitErrorText"></p>
-          </div>
-
-          <!-- ปุ่มส่งข้อมูลขนาดใหญ่ กดง่าย -->
-          <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
-            <div class="flex items-center gap-2 text-xs text-slate-500">
-              <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-              </svg>
-              <span>ข้อมูลทั้งหมดถูกเก็บรักษาเป็นความลับโดยนิติบุคคล</span>
-            </div>
-            <button type="submit" id="submitBtn"
-              class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-700 to-brand-900 hover:from-brand-800 hover:to-slate-900 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
-              <svg id="submitSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-              </svg>
-              <span id="submitBtnText">ส่งเรื่องร้องเรียนเข้าสู่ระบบ</span>
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </form>
 
       <!-- ส่วนแสดงรายการคำร้องเรียนของลูกบ้านที่ส่งไว้แล้ว -->
       <div id="mySubmittedTicketsSection" class="bg-white rounded-3xl border border-slate-200/90 shadow-card p-5 sm:p-7 space-y-4">
@@ -565,16 +323,25 @@
             </div>
             <div>
               <h3 class="text-base sm:text-lg font-bold text-slate-900">รายการที่คุณแจ้งไว้ <span id="myTicketsRoomTag" class="text-brand-700 text-sm font-mono"></span></h3>
-              <p class="text-xs text-slate-500">ติดตามสถานะและอ่านคำตอบกลับจากนิติบุคคลแบบเรียลไทม์</p>
+              <p class="text-xs text-slate-500">ติดตามสถานะ อ่านคำตอบกลับจากนิติบุคคล หรือยกเลิกรายการที่ยังไม่ได้ดำเนินการเสร็จสิ้นได้ทันที</p>
             </div>
           </div>
-          <button type="button" onclick="loadMyTicketsFromSheet(true)"
-            class="px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-xs font-bold text-brand-800 inline-flex items-center gap-1.5 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            <span>รีเฟรชรายการ</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openReportWizard()"
+              class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-xs">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              <span>แจ้งเรื่องใหม่</span>
+            </button>
+            <button type="button" onclick="loadMyTicketsFromSheet(true)"
+              class="px-3.5 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-xs font-bold text-brand-800 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span>รีเฟรช</span>
+            </button>
+          </div>
         </div>
         <div id="mySubmittedTicketsList" class="space-y-3">
           <div class="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">กำลังโหลดรายการเรื่องร้องเรียนของคุณ...</div>
@@ -617,7 +384,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-slate-900">ประวัติเรื่องร้องเรียนทั้งหมดของคุณ</h3>
-            <p class="text-xs text-slate-500">เลือกกรองตามสถานะหรือกดซิงก์เพื่อดึงข้อมูลล่าสุดจาก Google Sheets</p>
+            <p class="text-xs text-slate-500">รายการที่ยกเลิกจะถูกเก็บไว้ด้านล่างสุดโดยไม่ถูกลบออกจากระบบ</p>
           </div>
           <button type="button" onclick="syncAllTicketStatuses()"
             class="px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-xs font-bold text-brand-800 inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
@@ -634,6 +401,7 @@
           <button type="button" data-filter="pending" onclick="setTrackFilter('pending')" class="filter-pill px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">รอดำเนินการ</button>
           <button type="button" data-filter="emergency" onclick="setTrackFilter('emergency')" class="filter-pill px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">เคสฉุกเฉิน</button>
           <button type="button" data-filter="done" onclick="setTrackFilter('done')" class="filter-pill px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">เสร็จสิ้นแล้ว</button>
+          <button type="button" data-filter="cancelled" onclick="setTrackFilter('cancelled')" class="filter-pill px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">ยกเลิกแล้ว</button>
         </div>
 
         <div id="ticketHistoryList" class="space-y-3.5"></div>
@@ -775,7 +543,342 @@
   </footer>
 
   <!-- ======================================================================= -->
-  <!-- 4. หน้าต่างยืนยันการส่งเรื่อง (Ticket Receipt Modal)                       -->
+  <!-- 4. ป๊อปอัพแจ้งเรื่องแบบทีละขั้นตอน (3-Step Report Wizard Modal)           -->
+  <!-- ======================================================================= -->
+  <div id="reportWizardModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-3xl max-h-[94vh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-fade-up">
+
+      <!-- ส่วนหัวป๊อปอัพ + แถบแสดงขั้นตอน 1 -> 2 -> 3 -->
+      <div class="bg-slate-900 text-white px-5 py-4 sm:px-6 sm:py-5 shrink-0 space-y-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold text-brand-200 uppercase tracking-wider">ขั้นตอนที่ <span id="wizardCurrentStepNum">1</span> จาก 3</div>
+            <h3 id="wizardHeaderTitle" class="text-base sm:text-lg font-bold leading-snug truncate">เลือกหมวดหมู่ปัญหาที่พบ *</h3>
+          </div>
+          <button type="button" onclick="closeReportWizard()" aria-label="ปิดหน้าต่าง"
+            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white text-2xl leading-none flex items-center justify-center cursor-pointer transition shrink-0">&times;</button>
+        </div>
+
+        <!-- Step Progress Bar -->
+        <div class="grid grid-cols-3 gap-2 text-[11px] sm:text-xs">
+          <div id="wizStepInd1" class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-brand-600/40 border border-brand-400/50 text-white font-semibold transition">
+            <span class="w-5 h-5 rounded-full bg-brand-500 text-white font-bold flex items-center justify-center text-[11px] shrink-0">1</span>
+            <span class="truncate">เลือกหมวดหมู่ปัญหา</span>
+          </div>
+          <div id="wizStepInd2" class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/10 border border-white/10 text-slate-300 font-medium transition">
+            <span class="w-5 h-5 rounded-full bg-white/20 text-slate-200 font-bold flex items-center justify-center text-[11px] shrink-0">2</span>
+            <span class="truncate">รายละเอียด &amp; รูป</span>
+          </div>
+          <div id="wizStepInd3" class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/10 border border-white/10 text-slate-300 font-medium transition">
+            <span class="w-5 h-5 rounded-full bg-white/20 text-slate-200 font-bold flex items-center justify-center text-[11px] shrink-0">3</span>
+            <span class="truncate">ตรวจสอบ &amp; ส่งเรื่อง</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- เนื้อหาแบบฟอร์มทีละขั้นตอน (เลื่อนขึ้นลงได้ภายใน Modal) -->
+      <form id="ticketForm" class="flex-1 flex flex-col min-h-0" novalidate>
+        <div id="wizardBodyScroll" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+
+          <!-- ==================== ขั้นตอนที่ 1: เลือกหมวดหมู่ปัญหาที่พบ * ==================== -->
+          <div id="wizardStep1" class="space-y-5 animate-fade-up">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h4 class="text-base font-bold text-slate-900">เลือกหมวดหมู่ปัญหาที่พบ <span class="text-rose-500">*</span></h4>
+                <p class="text-xs text-slate-500">แตะเลือก 1 หมวดหมู่ ระบบจะส่งเรื่องตรงถึงทีมรับผิดชอบให้ทันที</p>
+              </div>
+              <div id="routingIndicator" class="hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-brand-50 border border-brand-200 text-brand-900 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+                <span>ส่งตรงถึง: <strong id="routingTeamText">-</strong></span>
+              </div>
+            </div>
+
+            <!-- การ์ดหมวดหมู่หลัก 7 กลุ่ม -->
+            <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <p id="categoryError" class="hidden text-xs text-rose-700 font-semibold bg-rose-50 border border-rose-200 px-4 py-2.5 rounded-xl">กรุณาแตะเลือกหมวดหมู่ปัญหา 1 รายการก่อนกดถัดไป</p>
+
+            <!-- กล่องเลือกหมวดหมู่ย่อย (Sub-category) บริเวณ และปุ่มอาการด่วน -->
+            <div id="subCategorySection" class="hidden pt-4 border-t border-slate-200 space-y-4 animate-fade-up">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="subCategorySelect" class="block text-sm font-bold text-slate-800 mb-1.5">
+                    หัวข้อย่อยของปัญหา <span class="text-rose-500">*</span>
+                  </label>
+                  <select id="subCategorySelect" required
+                    class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                    <option value="">-- เลือกหัวข้อย่อย --</option>
+                  </select>
+                  <p id="subCategoryError" class="hidden mt-1.5 text-xs text-rose-600 font-medium">กรุณาเลือกหัวข้อย่อยของปัญหา</p>
+                </div>
+                <div>
+                  <label for="locationInput" class="block text-sm font-bold text-slate-800 mb-1.5">
+                    บริเวณ / จุดที่พบปัญหา <span class="text-rose-500">*</span>
+                  </label>
+                  <input type="text" id="locationInput" required placeholder="เช่น โถงลิฟต์ชั้น 5, ลานจอดรถ, ภายในห้องพัก"
+                    class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                  <p id="locationError" class="hidden mt-1.5 text-xs text-rose-600 font-medium">กรุณาระบุบริเวณที่พบปัญหา</p>
+                </div>
+              </div>
+
+              <!-- ปุ่มเลือกอาการด่วน (Quick Issue Chips) -->
+              <div id="quickChipsContainer" class="hidden rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5">
+                <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                  </svg>
+                  <span>แตะเลือกอาการที่พบ (เติมรายละเอียดให้อัตโนมัติ ลดเวลาพิมพ์):</span>
+                </div>
+                <div id="quickChipsList" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== ขั้นตอนที่ 2: ระดับความเร่งด่วน รายละเอียด และรูปหลักฐาน ==================== -->
+          <div id="wizardStep2" class="hidden space-y-5 animate-fade-up">
+            <div>
+              <h4 class="text-base font-bold text-slate-900">ระดับความเร่งด่วน รายละเอียด และรูปหลักฐาน</h4>
+              <p class="text-xs text-slate-500">ระบบคัดกรองเคสฉุกเฉินอัตโนมัติ และบันทึกภาพหลักฐานเข้าสู่โฟลเดอร์ Google Drive ของโครงการ</p>
+            </div>
+
+            <!-- กล่องแจ้งเตือนอัตโนมัติเมื่อตรวจพบคำสำคัญฉุกเฉิน -->
+            <div id="emergencyAutoBanner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3 animate-fade-up">
+              <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+              </div>
+              <div class="text-xs text-rose-900 space-y-0.5">
+                <p class="font-bold">ตรวจพบเคสฉุกเฉิน! ระบบปรับระดับเป็น "ฉุกเฉิน (Emergency)" อัตโนมัติ</p>
+                <p class="text-rose-700">เมื่อส่งเรื่อง ระบบจะแจ้งเตือนเจ้าหน้าที่ทันที หรือโทรสายด่วนฉุกเฉิน 24 ชม. ได้เลยครับ</p>
+              </div>
+            </div>
+
+            <!-- ตัวเลือกระดับความเร่งด่วน 3 ระดับ -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="ระดับความเร่งด่วน">
+              <button type="button" data-priority="normal" onclick="selectPriority('normal', true)"
+                class="priority-btn p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 mt-1 shrink-0 ring-4 ring-emerald-100"></span>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">ปกติ (Normal)</div>
+                  <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">ตรวจตามรอบงาน 24–48 ชม.</div>
+                </div>
+              </button>
+              <button type="button" data-priority="high" onclick="selectPriority('high', true)"
+                class="priority-btn p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-amber-500 mt-1 shrink-0 ring-4 ring-amber-100"></span>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">ด่วน (High)</div>
+                  <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">กระทบการใช้งาน เร่งตรวจวันนี้</div>
+                </div>
+              </button>
+              <button type="button" data-priority="emergency" onclick="selectPriority('emergency', true)"
+                class="priority-btn p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-rose-600 mt-1 shrink-0 ring-4 ring-rose-100 animate-pulse"></span>
+                <div>
+                  <div class="text-sm font-bold text-rose-700">ฉุกเฉิน (Emergency)</div>
+                  <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">ลิฟต์ค้าง ท่อแตก ไฟดับ (แจ้งทันที)</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- ช่องกรอกรายละเอียด -->
+            <div>
+              <label for="detailsInput" class="block text-sm font-bold text-slate-800 mb-1.5">
+                รายละเอียดปัญหา <span class="text-rose-500">*</span>
+              </label>
+              <textarea id="detailsInput" rows="4" required
+                placeholder="อธิบายลักษณะอาการ ช่วงเวลาที่พบ หรือหมายเหตุเพิ่มเติมให้เจ้าหน้าที่..."
+                class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"></textarea>
+              <p id="detailsError" class="hidden mt-1.5 text-xs text-rose-600 font-medium">กรุณาระบุรายละเอียดของปัญหา</p>
+            </div>
+
+            <!-- แนบรูปภาพหลักฐาน -->
+            <div class="space-y-2">
+              <label class="block text-sm font-bold text-slate-800">
+                แนบรูปภาพหลักฐาน <span class="text-xs font-normal text-slate-400">(ไม่บังคับ • จัดเก็บลง Google Drive อัตโนมัติ)</span>
+              </label>
+              <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-4 sm:p-5 transition bg-slate-50/70">
+                <label for="photoInput" id="photoUploadPrompt" class="flex flex-col sm:flex-row items-center justify-between gap-4 cursor-pointer">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-brand-700 shrink-0 shadow-xs">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      </svg>
+                    </div>
+                    <div class="text-center sm:text-left">
+                      <p class="text-sm font-bold text-slate-800">แตะเพื่อถ่ายภาพหรือเลือกรูปจุดที่พบปัญหา</p>
+                      <p class="text-xs text-slate-500">ช่วยให้ทีมช่างประเมินอุปกรณ์และแก้ไขได้ตรงจุดเร็วขึ้น</p>
+                    </div>
+                  </div>
+                  <span class="px-5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-brand-800 shadow-xs shrink-0">
+                    เลือกรูป / ถ่ายภาพ
+                  </span>
+                </label>
+                <input type="file" id="photoInput" accept="image/*" class="hidden">
+
+                <!-- พรีวิวรูปภาพที่เลือก -->
+                <div id="photoPreviewBox" class="hidden flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <img id="photoPreviewImg" src="" alt="ภาพตัวอย่างหลักฐาน" class="w-16 h-16 object-cover rounded-xl border border-slate-200 shrink-0 bg-white shadow-xs">
+                    <div class="min-w-0">
+                      <p id="photoFileName" class="text-sm font-bold text-slate-800 truncate">image.jpg</p>
+                      <p id="photoFileMeta" class="text-xs text-emerald-600 font-semibold">พร้อมอัปโหลด</p>
+                    </div>
+                  </div>
+                  <button type="button" onclick="removePhoto()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer shrink-0">
+                    ลบรูป
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== ขั้นตอนที่ 3: ตรวจสอบข้อมูลห้องพักและช่องทางติดต่อกลับ ==================== -->
+          <div id="wizardStep3" class="hidden space-y-5 animate-fade-up">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h4 class="text-base font-bold text-slate-900">ตรวจสอบข้อมูลห้องพักและช่องทางติดต่อกลับ</h4>
+                <p class="text-xs text-slate-500">กรุณาตรวจสอบรายละเอียดเรื่องร้องเรียนและข้อมูลติดต่อให้ถูกต้องก่อนกดส่ง</p>
+              </div>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 px-3.5 py-2 rounded-2xl border border-slate-200 transition shrink-0">
+                <input type="checkbox" id="anonymousToggle" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 cursor-pointer">
+                <span class="text-xs font-bold text-slate-700">แจ้งแบบไม่ประสงค์ออกนาม</span>
+              </label>
+            </div>
+
+            <!-- กล่องสรุปรายการจากขั้นตอนที่ 1 และ 2 -->
+            <div id="wizardReviewBox" class="rounded-2xl bg-brand-50/70 border border-brand-200 p-4 text-xs text-slate-700 space-y-1.5"></div>
+
+            <!-- ข้อมูลชั้น เลขห้องพัก ชื่อ และเบอร์ติดต่อ -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="buildingSelect" class="block text-sm font-bold text-slate-700 mb-1.5">ชั้น <span class="text-rose-500">*</span></label>
+                <select id="buildingSelect" class="w-full px-3.5 py-3.5 rounded-2xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                  <option value="ชั้น 1">ชั้น 1</option>
+                  <option value="ชั้น 2">ชั้น 2</option>
+                  <option value="ชั้น 3">ชั้น 3</option>
+                  <option value="ชั้น 4">ชั้น 4</option>
+                  <option value="ชั้น 5">ชั้น 5</option>
+                </select>
+              </div>
+              <div>
+                <label for="unitInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+                  เลขห้องพัก <span id="unitRequiredMark" class="text-rose-500">*</span>
+                </label>
+                <input type="text" id="unitInput" required placeholder="เช่น 88/125"
+                  class="w-full px-3.5 py-3.5 rounded-2xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                <p id="unitError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุเลขห้องพัก</p>
+              </div>
+              <div>
+                <label for="nameInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+                  ชื่อ-นามสกุลผู้แจ้ง <span id="nameRequiredMark" class="text-rose-500">*</span>
+                </label>
+                <input type="text" id="nameInput" required placeholder="ชื่อของคุณ"
+                  class="w-full px-3.5 py-3.5 rounded-2xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                <p id="nameError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุชื่อผู้แจ้ง</p>
+              </div>
+              <div>
+                <label for="contactInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+                  เบอร์โทรติดต่อกลับ <span id="contactRequiredMark" class="text-rose-500">*</span>
+                </label>
+                <input type="text" id="contactInput" required placeholder="08x-xxx-xxxx"
+                  class="w-full px-3.5 py-3.5 rounded-2xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                <p id="contactError" class="hidden mt-1 text-xs text-rose-600">กรุณาระบุช่องทางติดต่อ</p>
+              </div>
+            </div>
+
+            <!-- กล่องแสดง Error เฉพาะตอนส่งฟอร์มไม่สำเร็จ -->
+            <div id="submitErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-800 space-y-1">
+              <div class="font-bold text-rose-700">ส่งข้อมูลไม่สำเร็จ (ยังไม่ได้บันทึกลง Google Sheets)</div>
+              <p id="submitErrorText"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนท้ายป๊อปอัพ: ปุ่มย้อนกลับ / ถัดไป / ส่งเรื่องร้องเรียนเข้าสู่ระบบ -->
+        <div class="px-5 py-4 sm:px-6 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+          <button type="button" id="wizardBackBtn" onclick="handleWizardBack()"
+            class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+            ยกเลิก
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="wizardNextBtn" onclick="handleWizardNext()"
+              class="px-7 py-3 rounded-2xl bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2 cursor-pointer">
+              <span>ถัดไป</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </button>
+
+            <button type="submit" id="submitBtn"
+              class="hidden px-6 sm:px-7 py-3 rounded-2xl bg-gradient-to-r from-brand-700 to-brand-900 hover:from-brand-800 hover:to-slate-900 active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+              <svg id="submitSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              <span id="submitBtnText">ส่งเรื่องร้องเรียนเข้าสู่ระบบ</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 4.5 หน้าต่างยืนยันการยกเลิกเรื่องร้องเรียน (Cancel Ticket Modal)            -->
+  <!-- ======================================================================= -->
+  <div id="cancelTicketModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-up">
+      <div class="bg-rose-700 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">ยืนยันการยกเลิกเรื่องร้องเรียน</h3>
+            <p id="cancelModalTicketId" class="text-xs text-rose-100 font-mono">CMP-000000-0000</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCancelTicketModal()" class="w-8 h-8 rounded-xl hover:bg-white/10 text-rose-100 hover:text-white text-2xl leading-none flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="cancelModalSummary" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1"></div>
+
+        <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 text-xs text-amber-950 space-y-1.5 leading-relaxed">
+          <div class="font-bold text-rose-700 flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>คำเตือนก่อนยกเลิกการแจ้งเรื่อง</span>
+          </div>
+          <p><strong>หากยืนยันการยกเลิกแล้ว กระบวนการดำเนินการจะสิ้นสุดลงทันที</strong> และเจ้าหน้าที่จะยุติการตรวจสอบเคสนี้</p>
+          <p class="text-amber-900">ระบบจะ<strong>ไม่ลบข้อมูล</strong>ของท่านออก แต่จะย้ายรายการนี้ไปไว้<strong>ด้านล่างสุด</strong> พร้อมแสดงข้อความระบุวันที่และเวลาที่ยกเลิกไว้เป็นหลักฐาน</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeCancelTicketModal()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition">
+            ไม่ยกเลิก (กลับไป)
+          </button>
+          <button type="button" id="confirmCancelTicketBtn" onclick="confirmCancelTicket()"
+            class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm cursor-pointer transition disabled:opacity-60">
+            ยืนยันยกเลิกการแจ้งเรื่อง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 5. หน้าต่างยืนยันการส่งเรื่อง (Ticket Receipt Modal)                       -->
   <!-- ======================================================================= -->
   <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-up">
@@ -805,7 +908,7 @@
         <div class="grid grid-cols-2 gap-2.5 pt-2">
           <button type="button" onclick="closeReceiptModal()"
             class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-            แจ้งเรื่องเพิ่ม
+            กลับหน้าหลัก
           </button>
           <button type="button" onclick="closeReceiptAndTrack()"
             class="py-3 px-4 rounded-2xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
@@ -817,7 +920,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- 5. หน้าต่างแอดมินแก้ไขสถานะและตอบกลับ (Admin Edit Modal)                   -->
+  <!-- 6. หน้าต่างแอดมินแก้ไขสถานะและตอบกลับ (Admin Edit Modal)                   -->
   <!-- ======================================================================= -->
   <div id="adminEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-up">
@@ -859,7 +962,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- 5.5 หน้าต่างเปลี่ยนหมายเลขโทรศัพท์ของลูกบ้าน (Change Phone Modal)          -->
+  <!-- 7. หน้าต่างเปลี่ยนหมายเลขโทรศัพท์ของลูกบ้าน (Change Phone Modal)            -->
   <!-- ======================================================================= -->
   <div id="changePhoneModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-up">
@@ -902,17 +1005,20 @@
   <div id="toastContainer" class="pointer-events-none fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
 
   <!-- ======================================================================= -->
-  <!-- 6. JavaScript Logic ทั้งหมดของแอป                                        -->
+  <!-- 8. JavaScript Logic ทั้งหมดของแอป                                        -->
   <!-- ======================================================================= -->
   <script>
     /**
-     * ตั้งค่าหลักของโครงการและลิงก์เชื่อมต่อ Google Apps Script
+     * ตั้งค่าหลักของโครงการ ลิงก์ Google Apps Script และรหัสโฟลเดอร์ Google Drive เก็บรูปภาพ
      */
     const APP_CONFIG = {
       projectName: 'Chateau In Town Pinklao',
       emergencyPhone: '02-000-0000',
+      driveFolderId: '1SSy1ln3T78GfuHC5ZOvmP_YavCCpucdk',
       scriptUrl: 'https://script.google.com/macros/s/AKfycbyfIQHN98PaD6p84-THS8CmTxavWY6U4UbIhGNlxvca45TYghVcBhL5Xrq2IpvEkZEa8Q/exec'
     };
+
+    const FLOOR_OPTIONS = ['ชั้น 1', 'ชั้น 2', 'ชั้น 3', 'ชั้น 4', 'ชั้น 5'];
 
     /**
      * โครงสร้าง 7 กลุ่มงานหลัก + หมวดหมู่ย่อย + ปุ่มอาการด่วน + ทีมผู้รับผิดชอบอัตโนมัติ
@@ -1033,6 +1139,7 @@
 
     const STORAGE_KEYS = {
       TICKETS: 'condocare_tickets_v2',
+      CANCELLED_MAP: 'condocare_cancelled_tickets_v1',
       CUSTOM_URL: 'condocare_custom_script_url',
       RESIDENT_SESSION: 'condocare_resident_session_v1'
     };
@@ -1041,12 +1148,14 @@
       activeTab: 'report',
       resident: null,
       mySheetTickets: [],
+      wizardStep: 1,
       selectedCategoryId: null,
       selectedChips: new Set(),
       priority: 'normal',
       priorityUserLocked: false,
       photoDataUrl: null,
       photoFileName: null,
+      cancellingTicketId: null,
       trackFilter: 'all',
       adminPasscode: '',
       adminTickets: [],
@@ -1244,7 +1353,13 @@
         if (payload.action === 'admin_list') {
           return await gasJsonp({ action: 'admin_list', passcode: payload.passcode }, 8000);
         }
-        if (payload.action === 'resident_login' || payload.action === 'resident_register' || payload.action === 'resident_change_phone' || payload.action === 'resident_tickets') {
+        if (
+          payload.action === 'resident_login' ||
+          payload.action === 'resident_register' ||
+          payload.action === 'resident_change_phone' ||
+          payload.action === 'resident_tickets' ||
+          payload.action === 'resident_cancel_ticket'
+        ) {
           return await gasJsonp(payload, 9000);
         }
         if (payload.action === 'admin_update' && String(payload.adminReply || '').length <= 250) {
@@ -1293,6 +1408,13 @@
       try {
         localStorage.setItem(STORAGE_KEYS.RESIDENT_SESSION, JSON.stringify(state.resident));
       } catch (_) {}
+    }
+
+    function normalizeFloorValue(raw) {
+      const val = String(raw || '').trim();
+      if (FLOOR_OPTIONS.includes(val)) return val;
+      const m = val.match(/[1-5]/);
+      return m ? ('ชั้น ' + m[0]) : 'ชั้น 1';
     }
 
     function initResidentSession() {
@@ -1344,12 +1466,13 @@
         return;
       }
       const r = state.resident;
+      const floorLabel = normalizeFloorValue(r.building);
       document.getElementById('residentSessionBar').classList.remove('hidden');
       document.getElementById('residentBarRoomBadge').textContent = r.roomFormatted || r.roomCode;
       document.getElementById('residentBarTitle').textContent =
         `ห้อง ${r.roomFormatted} (รหัส ${r.roomCode})${r.name ? ' • ' + r.name : ''}`;
       document.getElementById('residentBarSubtitle').textContent =
-        `${r.building || 'อาคาร A'} • เบอร์โทรเข้าระบบ: ${r.phone}`;
+        `${floorLabel} • เบอร์โทรเข้าระบบ: ${r.phone}`;
       document.getElementById('myTicketsRoomTag').textContent = `(ห้อง ${r.roomFormatted})`;
     }
 
@@ -1357,9 +1480,7 @@
       if (!state.resident) return;
       const r = state.resident;
       const buildingEl = document.getElementById('buildingSelect');
-      if (r.building && Array.from(buildingEl.options).some(opt => opt.value === r.building)) {
-        buildingEl.value = r.building;
-      }
+      buildingEl.value = normalizeFloorValue(r.building);
 
       const unitEl = document.getElementById('unitInput');
       unitEl.value = `${r.roomFormatted} (${r.roomCode})`;
@@ -1395,6 +1516,344 @@
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    /* ======================================================================= */
+    /* ระบบ Pop-up แจ้งเรื่องทีละขั้นตอน (3-Step Report Wizard)                 */
+    /* ======================================================================= */
+    function openReportWizard() {
+      if (!state.resident) {
+        showToast('กรุณาเข้าสู่ระบบลูกบ้านก่อนเริ่มแจ้งเรื่อง', 'error');
+        showResidentAuthGate();
+        return;
+      }
+      resetForm();
+      setWizardStep(1);
+      document.getElementById('reportWizardModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeReportWizard() {
+      document.getElementById('reportWizardModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function setWizardStep(step) {
+      state.wizardStep = step;
+      const titles = {
+        1: 'เลือกหมวดหมู่ปัญหาที่พบ *',
+        2: 'ระดับความเร่งด่วน รายละเอียด และรูปหลักฐาน',
+        3: 'ตรวจสอบข้อมูลห้องพักและช่องทางติดต่อกลับ'
+      };
+
+      document.getElementById('wizardCurrentStepNum').textContent = step;
+      document.getElementById('wizardHeaderTitle').textContent = titles[step] || '';
+
+      [1, 2, 3].forEach(n => {
+        document.getElementById('wizardStep' + n).classList.toggle('hidden', n !== step);
+        const ind = document.getElementById('wizStepInd' + n);
+        const circle = ind.querySelector('span');
+        if (n === step) {
+          ind.className = 'flex items-center gap-2 px-2.5 py-2 rounded-xl bg-brand-600/40 border border-brand-400/60 text-white font-bold transition';
+          circle.className = 'w-5 h-5 rounded-full bg-brand-500 text-white font-bold flex items-center justify-center text-[11px] shrink-0';
+        } else if (n < step) {
+          ind.className = 'flex items-center gap-2 px-2.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-semibold transition';
+          circle.className = 'w-5 h-5 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center text-[11px] shrink-0';
+        } else {
+          ind.className = 'flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/10 border border-white/10 text-slate-300 font-medium transition';
+          circle.className = 'w-5 h-5 rounded-full bg-white/20 text-slate-200 font-bold flex items-center justify-center text-[11px] shrink-0';
+        }
+      });
+
+      const backBtn = document.getElementById('wizardBackBtn');
+      const nextBtn = document.getElementById('wizardNextBtn');
+      const submitBtn = document.getElementById('submitBtn');
+
+      backBtn.textContent = step === 1 ? 'ยกเลิก' : '← ย้อนกลับ';
+      nextBtn.classList.toggle('hidden', step === 3);
+      submitBtn.classList.toggle('hidden', step !== 3);
+
+      if (step === 3) {
+        renderWizardReviewBox();
+      }
+
+      const scrollArea = document.getElementById('wizardBodyScroll');
+      if (scrollArea) scrollArea.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleWizardBack() {
+      if (state.wizardStep <= 1) {
+        closeReportWizard();
+      } else {
+        setWizardStep(state.wizardStep - 1);
+      }
+    }
+
+    function handleWizardNext() {
+      if (state.wizardStep === 1) {
+        if (!validateStep1()) {
+          showToast('กรุณาเลือกหมวดหมู่ปัญหา หัวข้อย่อย และระบุบริเวณที่พบปัญหา', 'error');
+          return;
+        }
+        setWizardStep(2);
+      } else if (state.wizardStep === 2) {
+        if (!validateStep2()) {
+          showToast('กรุณากรอกรายละเอียดของปัญหาก่อนกดถัดไป', 'error');
+          return;
+        }
+        setWizardStep(3);
+      }
+    }
+
+    function validateStep1() {
+      let ok = true;
+      if (!state.selectedCategoryId) {
+        document.getElementById('categoryError').classList.remove('hidden');
+        ok = false;
+      }
+      if (state.selectedCategoryId && document.getElementById('subCategorySelect').value === '') {
+        document.getElementById('subCategoryError').classList.remove('hidden');
+        ok = false;
+      }
+      if (!document.getElementById('locationInput').value.trim()) {
+        document.getElementById('locationError').classList.remove('hidden');
+        ok = false;
+      }
+      return ok;
+    }
+
+    function validateStep2() {
+      if (!document.getElementById('detailsInput').value.trim()) {
+        document.getElementById('detailsError').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    }
+
+    function validateStep3() {
+      let ok = true;
+      const isAnon = document.getElementById('anonymousToggle').checked;
+      if (!isAnon) {
+        if (!document.getElementById('unitInput').value.trim()) {
+          document.getElementById('unitError').classList.remove('hidden');
+          ok = false;
+        }
+        if (!document.getElementById('nameInput').value.trim()) {
+          document.getElementById('nameError').classList.remove('hidden');
+          ok = false;
+        }
+        if (!document.getElementById('contactInput').value.trim()) {
+          document.getElementById('contactError').classList.remove('hidden');
+          ok = false;
+        }
+      }
+      return ok;
+    }
+
+    function renderWizardReviewBox() {
+      const cat = CATEGORIES.find(c => c.id === state.selectedCategoryId);
+      const subIdx = document.getElementById('subCategorySelect').value;
+      const subName = (cat && subIdx !== '' && cat.subCategories[Number(subIdx)]) ? cat.subCategories[Number(subIdx)].name : '-';
+      const loc = document.getElementById('locationInput').value.trim() || '-';
+      const det = document.getElementById('detailsInput').value.trim() || '-';
+      const pr = PRIORITY_META[state.priority] || PRIORITY_META.normal;
+      const photoText = state.photoDataUrl ? `แนบรูปภาพแล้ว (${escapeHtml(state.photoFileName || 'รูปหลักฐาน')})` : 'ไม่ได้แนบรูปภาพ';
+
+      document.getElementById('wizardReviewBox').innerHTML = `
+        <div class="font-bold text-brand-900 flex items-center justify-between gap-2 pb-1.5 border-b border-brand-200/80">
+          <span>สรุปเรื่องที่กำลังจะแจ้ง</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${pr.badgeClass}">${escapeHtml(pr.label)}</span>
+        </div>
+        <div><strong>หมวดหมู่:</strong> ${escapeHtml(cat ? cat.name : '-')} › <span class="text-brand-800 font-semibold">${escapeHtml(subName)}</span></div>
+        <div><strong>ทีมรับผิดชอบ:</strong> ${escapeHtml(cat ? cat.routingTeam : '-')}</div>
+        <div><strong>บริเวณที่พบ:</strong> ${escapeHtml(loc)}</div>
+        <div><strong>รายละเอียด:</strong> ${escapeHtml(det)}</div>
+        <div><strong>รูปหลักฐาน:</strong> ${photoText}</div>
+      `;
+    }
+
+    /* ======================================================================= */
+    /* ระบบยกเลิกการแจ้งเรื่อง (ไม่ลบข้อมูล • ย้ายไว้ด้านล่างสุด • ระบุวันที่ยกเลิก) */
+    /* ======================================================================= */
+    function loadCancelledMap() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CANCELLED_MAP);
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveCancelledTicketLocal(ticketId, cancelledAtText) {
+      const map = loadCancelledMap();
+      map[ticketId] = {
+        cancelledAt: cancelledAtText,
+        cancelledTimestamp: Date.now()
+      };
+      try {
+        localStorage.setItem(STORAGE_KEYS.CANCELLED_MAP, JSON.stringify(map));
+      } catch (_) {}
+
+      const localList = loadTicketsFromLocal();
+      let changed = false;
+      for (let i = 0; i < localList.length; i++) {
+        if (localList[i].ticketId === ticketId) {
+          localList[i].ticketStatus = 'ยกเลิก';
+          localList[i].cancelledAt = cancelledAtText;
+          localList[i].updatedAt = cancelledAtText;
+          changed = true;
+        }
+      }
+      if (changed) {
+        try { localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(localList)); } catch (_) {}
+      }
+    }
+
+    function formatThaiCancelDate(dateObj) {
+      const d = dateObj || new Date();
+      const dateStr = d.toLocaleDateString('th-TH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      const timeStr = d.toLocaleTimeString('th-TH', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      return `${dateStr} เวลา ${timeStr} น.`;
+    }
+
+    function isTicketCancelled(t) {
+      const st = String((t && t.ticketStatus) || '').trim();
+      return st === 'ยกเลิก' || st.includes('ยกเลิก');
+    }
+
+    function getTicketCancelNote(t) {
+      if (!isTicketCancelled(t)) return '';
+      if (t.cancelledAt) {
+        return t.cancelledAt.startsWith('ยกเลิกเมื่อวันที่')
+          ? t.cancelledAt
+          : `ยกเลิกเมื่อวันที่ ${t.cancelledAt}`;
+      }
+      const replyStr = String(t.adminReply || '');
+      const replyMatch = replyStr.match(/ยกเลิกเมื่อวันที่[^\n]*/);
+      if (replyMatch) return replyMatch[0];
+      const stStr = String(t.ticketStatus || '');
+      if (stStr.includes('ยกเลิกเมื่อวันที่')) return stStr;
+      if (t.updatedAt) return `ยกเลิกเมื่อวันที่ ${t.updatedAt}`;
+      return 'ยกเลิกแล้ว';
+    }
+
+    function applyCancelledOverlayAndSort(tickets) {
+      const cancelledMap = loadCancelledMap();
+      const enriched = (tickets || []).map(orig => {
+        const t = { ...orig };
+        const localCancel = cancelledMap[t.ticketId];
+        if (localCancel && !isTicketCancelled(t)) {
+          t.ticketStatus = 'ยกเลิก';
+          t.cancelledAt = localCancel.cancelledAt;
+          t.updatedAt = localCancel.cancelledAt;
+        } else if (localCancel && !t.cancelledAt) {
+          t.cancelledAt = localCancel.cancelledAt;
+        }
+        return t;
+      });
+
+      // จัดเรียง: รายการที่ยังไม่ยกเลิกอยู่ด้านบน ส่วนรายการที่ยกเลิกย้ายไปอยู่ด้านล่างสุดเสมอ
+      const activeList = [];
+      const cancelledList = [];
+      enriched.forEach(t => {
+        if (isTicketCancelled(t)) cancelledList.push(t);
+        else activeList.push(t);
+      });
+      return [...activeList, ...cancelledList];
+    }
+
+    function openCancelTicketModal(ticketId) {
+      const all = getMergedResidentTickets();
+      const ticket = all.find(t => t.ticketId === ticketId);
+      if (!ticket) return;
+
+      if (isTicketCancelled(ticket)) {
+        showToast('รายการนี้ถูกยกเลิกไปแล้ว', 'info');
+        return;
+      }
+      if (String(ticket.ticketStatus || '').includes('เสร็จ')) {
+        showToast('ไม่สามารถยกเลิกรายการที่ดำเนินการเสร็จสิ้นแล้วได้', 'error');
+        return;
+      }
+
+      state.cancellingTicketId = ticketId;
+      document.getElementById('cancelModalTicketId').textContent = ticket.ticketId;
+      document.getElementById('cancelModalSummary').innerHTML = `
+        <div class="font-bold text-slate-900">${escapeHtml(ticket.categoryName)} › <span class="text-brand-700">${escapeHtml(ticket.subCategory)}</span></div>
+        <div class="text-slate-600 line-clamp-2">${escapeHtml(ticket.details)}</div>
+        <div class="text-slate-500">สถานที่: ${escapeHtml(ticket.building)} ห้อง ${escapeHtml(ticket.unit)} (${escapeHtml(ticket.location)})</div>
+      `;
+      document.getElementById('cancelTicketModal').classList.remove('hidden');
+    }
+
+    function closeCancelTicketModal() {
+      state.cancellingTicketId = null;
+      document.getElementById('cancelTicketModal').classList.add('hidden');
+    }
+
+    async function confirmCancelTicket() {
+      const ticketId = state.cancellingTicketId;
+      if (!ticketId || !state.resident) return;
+
+      const btn = document.getElementById('confirmCancelTicketBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึกการยกเลิก...';
+
+      const cancelDateText = formatThaiCancelDate(new Date());
+      const cancelNote = `ยกเลิกเมื่อวันที่ ${cancelDateText}`;
+
+      try {
+        // ส่งคำขอยกเลิกผ่าน GET/JSONP เพื่อให้ปลอดภัยแม้ยังไม่ได้อัปเดต Code.gs (ไม่สร้างแถวซ้ำในชีต)
+        const res = await gasGet({
+          action: 'resident_cancel_ticket',
+          roomCode: state.resident.roomCode,
+          phone: state.resident.phone,
+          ticketId: ticketId,
+          cancelledAt: cancelNote
+        });
+
+        // บันทึกสถานะยกเลิกและย้ายลงล่างสุดทันที (ไม่ลบข้อมูล)
+        saveCancelledTicketLocal(ticketId, cancelNote);
+
+        for (let i = 0; i < state.mySheetTickets.length; i++) {
+          if (state.mySheetTickets[i].ticketId === ticketId) {
+            state.mySheetTickets[i].ticketStatus = 'ยกเลิก';
+            state.mySheetTickets[i].cancelledAt = cancelNote;
+            state.mySheetTickets[i].updatedAt = cancelDateText;
+          }
+        }
+
+        closeCancelTicketModal();
+        renderMySubmittedTickets();
+        renderTicketHistory();
+
+        if (res && res.status === 'cancelled') {
+          showToast(`ยกเลิกรายการ ${ticketId} เรียบร้อยแล้ว (${cancelNote})`, 'success');
+        } else {
+          showToast(`ยกเลิกรายการ ${ticketId} และย้ายไว้ด้านล่างสุดแล้ว (${cancelNote})`, 'success');
+        }
+      } catch (err) {
+        console.error('Cancel ticket error:', err);
+        saveCancelledTicketLocal(ticketId, cancelNote);
+        closeCancelTicketModal();
+        renderMySubmittedTickets();
+        renderTicketHistory();
+        showToast(`บันทึกการยกเลิกรายการ ${ticketId} แล้ว (${cancelNote})`, 'info');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันยกเลิกการแจ้งเรื่อง';
+      }
+    }
+
+    /* ======================================================================= */
+    /* เปลี่ยนเบอร์โทรศัพท์ของลูกบ้าน                                            */
+    /* ======================================================================= */
     function openChangePhoneModal() {
       if (!state.resident) {
         window.location.href = 'login.html?mode=change-phone';
@@ -1478,6 +1937,21 @@
       }
     }
 
+    function getMergedResidentTickets() {
+      const sheetTickets = state.mySheetTickets || [];
+      const localTickets = loadTicketsFromLocal();
+      const mergedMap = new Map();
+      sheetTickets.forEach(t => mergedMap.set(t.ticketId, t));
+      localTickets.forEach(t => {
+        if (!mergedMap.has(t.ticketId)) {
+          if (!state.resident || !t.roomCode || t.roomCode === state.resident.roomCode) {
+            mergedMap.set(t.ticketId, t);
+          }
+        }
+      });
+      return applyCancelledOverlayAndSort(Array.from(mergedMap.values()));
+    }
+
     async function loadMyTicketsFromSheet(notify = false) {
       if (!state.resident) return;
       const listEl = document.getElementById('mySubmittedTicketsList');
@@ -1503,7 +1977,7 @@
       } catch (err) {
         console.error('Load resident tickets error:', err);
         if (listEl) {
-          listEl.innerHTML = `<div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">ไม่สามารถดึงรายการล่าสุดจาก Google Sheets ได้ชั่วคราว กรุณากดปุ่ม "รีเฟรชรายการ" อีกครั้ง</div>`;
+          listEl.innerHTML = `<div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">ไม่สามารถดึงรายการล่าสุดจาก Google Sheets ได้ชั่วคราว กรุณากดปุ่ม "รีเฟรช" อีกครั้ง</div>`;
         }
       }
     }
@@ -1512,7 +1986,7 @@
       const listEl = document.getElementById('mySubmittedTicketsList');
       const heroPill = document.getElementById('heroMyTicketPill');
       const heroCount = document.getElementById('heroMyTicketCount');
-      const tickets = state.mySheetTickets || [];
+      const tickets = getMergedResidentTickets();
 
       if (heroPill && heroCount) {
         heroCount.textContent = tickets.length;
@@ -1521,11 +1995,17 @@
 
       if (!listEl) return;
       if (!tickets.length) {
-        listEl.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 p-7 text-center text-xs sm:text-sm text-slate-500">ห้องของคุณยังไม่มีประวัติการแจ้งเรื่องร้องเรียน เมื่อส่งเรื่องด้านบนแล้วรายการจะแสดงที่นี่ทันทีครับ</div>`;
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-3">
+            <p class="text-xs sm:text-sm text-slate-500">ห้องของคุณยังไม่มีประวัติการแจ้งเรื่องร้องเรียน</p>
+            <button type="button" onclick="openReportWizard()" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition cursor-pointer">
+              + เริ่มแจ้งเรื่องร้องเรียนแรกของคุณ
+            </button>
+          </div>`;
         return;
       }
 
-      listEl.innerHTML = tickets.map(t => buildTicketCardHtml(t, false)).join('');
+      listEl.innerHTML = tickets.map(t => buildTicketCardHtml(t, false, true)).join('');
     }
 
     function initBranding() {
@@ -1617,21 +2097,10 @@
 
       if (tabName === 'track') {
         renderTicketHistory();
+      } else if (tabName === 'report') {
+        renderMySubmittedTickets();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function updateStepBadges() {
-      const hasCat = Boolean(state.selectedCategoryId);
-      const hasDetails = Boolean(document.getElementById('detailsInput').value.trim());
-      const badge2 = document.getElementById('stepBadge2');
-      const badge3 = document.getElementById('stepBadge3');
-      badge2.className = hasCat
-        ? 'w-6 h-6 rounded-full bg-brand-500 text-white font-bold flex items-center justify-center text-xs shrink-0 transition'
-        : 'w-6 h-6 rounded-full bg-white/20 text-slate-200 font-bold flex items-center justify-center text-xs shrink-0 transition';
-      badge3.className = (hasCat && hasDetails)
-        ? 'w-6 h-6 rounded-full bg-brand-500 text-white font-bold flex items-center justify-center text-xs shrink-0 transition'
-        : 'w-6 h-6 rounded-full bg-white/20 text-slate-200 font-bold flex items-center justify-center text-xs shrink-0 transition';
     }
 
     function renderCategories() {
@@ -1640,13 +2109,13 @@
         const isSelected = state.selectedCategoryId === cat.id;
         return `
           <button type="button" onclick="selectCategory('${cat.id}')"
-            class="group text-left p-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer flex items-center gap-3.5 active:scale-[0.99] ${
+            class="group text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer flex items-center gap-3 active:scale-[0.99] ${
               isSelected
                 ? 'border-brand-600 bg-brand-50/80 shadow-sm'
                 : 'border-slate-200/80 bg-white hover:border-brand-300 hover:bg-slate-50/70'
             }">
-            <div class="w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${cat.accentClass}">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${cat.icon}</svg>
+            <div class="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${cat.accentClass}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${cat.icon}</svg>
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
@@ -1666,7 +2135,6 @@
       state.selectedChips.clear();
       document.getElementById('categoryError').classList.add('hidden');
       renderCategories();
-      updateStepBadges();
 
       const cat = CATEGORIES.find(c => c.id === categoryId);
       if (!cat) return;
@@ -1681,6 +2149,12 @@
 
       subSelect.value = '0';
       renderQuickChips(cat.subCategories[0]);
+
+      // เลื่อนลงมาที่หัวข้อย่อยภายในป๊อปอัพโดยอัตโนมัติ
+      setTimeout(() => {
+        const subEl = document.getElementById('subCategorySection');
+        if (subEl) subEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 80);
     }
 
     function renderQuickChips(subCategory) {
@@ -1707,7 +2181,7 @@
 
         return `
           <button type="button" onclick="toggleQuickChip('${escapeAttr(chip)}')"
-            class="px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition active:scale-95 cursor-pointer ${style}">
+            class="px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 cursor-pointer ${style}">
             ${isSelected ? '✓ ' : '+ '}${escapeHtml(chip)}
           </button>
         `;
@@ -1733,7 +2207,6 @@
       }
 
       checkEmergencyKeywords();
-      updateStepBadges();
     }
 
     function selectPriority(level, isManual) {
@@ -1782,7 +2255,6 @@
       document.getElementById('detailsInput').addEventListener('input', () => {
         document.getElementById('detailsError').classList.add('hidden');
         checkEmergencyKeywords();
-        updateStepBadges();
       });
 
       ['locationInput', 'unitInput', 'nameInput', 'contactInput'].forEach(id => {
@@ -1853,7 +2325,7 @@
             const kb = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
             document.getElementById('photoPreviewImg').src = compressedDataUrl;
             document.getElementById('photoFileName').textContent = file.name;
-            document.getElementById('photoFileMeta').textContent = `ย่อขนาดพร้อมอัปโหลดแล้ว (${kb} KB)`;
+            document.getElementById('photoFileMeta').textContent = `ย่อขนาดพร้อมอัปโหลดลง Google Drive (${kb} KB)`;
             document.getElementById('photoUploadPrompt').classList.add('hidden');
             document.getElementById('photoPreviewBox').classList.remove('hidden');
           } catch (err) {
@@ -1874,43 +2346,6 @@
       document.getElementById('photoPreviewBox').classList.add('hidden');
     }
 
-    function validateForm() {
-      let valid = true;
-      const isAnon = document.getElementById('anonymousToggle').checked;
-
-      if (!state.selectedCategoryId) {
-        document.getElementById('categoryError').classList.remove('hidden');
-        valid = false;
-      }
-      if (state.selectedCategoryId && document.getElementById('subCategorySelect').value === '') {
-        document.getElementById('subCategoryError').classList.remove('hidden');
-        valid = false;
-      }
-      if (!document.getElementById('locationInput').value.trim()) {
-        document.getElementById('locationError').classList.remove('hidden');
-        valid = false;
-      }
-      if (!document.getElementById('detailsInput').value.trim()) {
-        document.getElementById('detailsError').classList.remove('hidden');
-        valid = false;
-      }
-      if (!isAnon) {
-        if (!document.getElementById('unitInput').value.trim()) {
-          document.getElementById('unitError').classList.remove('hidden');
-          valid = false;
-        }
-        if (!document.getElementById('nameInput').value.trim()) {
-          document.getElementById('nameError').classList.remove('hidden');
-          valid = false;
-        }
-        if (!document.getElementById('contactInput').value.trim()) {
-          document.getElementById('contactError').classList.remove('hidden');
-          valid = false;
-        }
-      }
-      return valid;
-    }
-
     function generateTicketId() {
       const now = new Date();
       const yy = String(now.getFullYear()).slice(-2);
@@ -1928,12 +2363,23 @@
 
       if (!state.resident) {
         showToast('กรุณาเข้าสู่ระบบลูกบ้านก่อนส่งเรื่องร้องเรียน', 'error');
+        closeReportWizard();
         showResidentAuthGate();
         return;
       }
 
-      if (!validateForm()) {
-        showToast('กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน', 'error');
+      if (!validateStep1()) {
+        setWizardStep(1);
+        showToast('กรุณาเลือกหมวดหมู่และบริเวณที่พบปัญหาให้ครบถ้วน', 'error');
+        return;
+      }
+      if (!validateStep2()) {
+        setWizardStep(2);
+        showToast('กรุณากรอกรายละเอียดของปัญหาให้ครบถ้วน', 'error');
+        return;
+      }
+      if (!validateStep3()) {
+        showToast('กรุณากรอกข้อมูลห้องพักและช่องทางติดต่อให้ครบถ้วน', 'error');
         return;
       }
 
@@ -1973,6 +2419,7 @@
           name: isAnon ? 'ไม่ประสงค์ออกนาม' : document.getElementById('nameInput').value.trim(),
           contact: isAnon ? '-' : document.getElementById('contactInput').value.trim(),
           photoData: state.photoDataUrl || '',
+          driveFolderId: APP_CONFIG.driveFolderId,
           ticketStatus: 'รอดำเนินการ',
           adminReply: '',
           updatedAt: nowStr,
@@ -1993,6 +2440,7 @@
         state.mySheetTickets.unshift(historyRecord);
         renderMySubmittedTickets();
         renderTicketHistory();
+        closeReportWizard();
         openReceiptModal(historyRecord);
         resetForm();
         loadMyTicketsFromSheet(false);
@@ -2000,7 +2448,7 @@
         console.error('Submit error:', err);
         submitErrorText.textContent = err.message || 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้ กรุณาลองใหม่อีกครั้ง';
         submitErrorBox.classList.remove('hidden');
-        showToast('บันทึกข้อมูลไม่สำเร็จ กรุณาดูรายละเอียดด้านล่างปุ่มส่ง', 'error');
+        showToast('บันทึกข้อมูลไม่สำเร็จ กรุณาตรวจสอบข้อความแจ้งเตือน', 'error');
       } finally {
         submitBtn.disabled = false;
         spinner.classList.add('hidden');
@@ -2016,11 +2464,15 @@
       selectPriority('normal', false);
       removePhoto();
       renderCategories();
-      updateStepBadges();
       document.getElementById('subCategorySection').classList.add('hidden');
       document.getElementById('routingIndicator').classList.add('hidden');
       document.getElementById('emergencyAutoBanner').classList.add('hidden');
       document.getElementById('submitErrorBox').classList.add('hidden');
+
+      ['categoryError', 'subCategoryError', 'locationError', 'detailsError', 'unitError', 'nameError', 'contactError'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
 
       ['unitInput', 'nameInput', 'contactInput'].forEach(id => {
         const el = document.getElementById(id);
@@ -2093,10 +2545,18 @@
       renderTicketHistory();
     }
 
-    function buildProgressStepper(status) {
-      const s = String(status || '').trim();
-      if (s === 'ยกเลิก') {
-        return `<div class="text-[11px] font-semibold text-slate-500 bg-slate-100 rounded-xl px-3 py-1.5 inline-block">รายการนี้ถูกยกเลิก</div>`;
+    function buildProgressStepper(t) {
+      const s = String((t && t.ticketStatus) || '').trim();
+      if (isTicketCancelled(t)) {
+        const cancelNote = getTicketCancelNote(t);
+        return `
+          <div class="rounded-xl bg-slate-200/70 border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 flex items-center gap-2">
+            <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>${escapeHtml(cancelNote)} — กระบวนการสิ้นสุดลงแล้ว</span>
+          </div>
+        `;
       }
       const step = s.includes('เสร็จ') ? 3 : ((s.includes('กำลัง') || s.includes('รออะไหล่')) ? 2 : 1);
       const steps = ['รับเรื่องแล้ว', 'กำลังดำเนินการ', 'แก้ไขเสร็จสิ้น'];
@@ -2115,7 +2575,11 @@
       `;
     }
 
-    function buildTicketCardHtml(t, isLookupHighlight) {
+    function buildTicketCardHtml(t, isLookupHighlight, allowCancel = false) {
+      const cancelled = isTicketCancelled(t);
+      const completed = String(t.ticketStatus || '').includes('เสร็จ');
+      const canCancel = allowCancel && !cancelled && !completed && Boolean(state.resident);
+
       const prCls = getPriorityBadgeClassByLabel(t.priorityLabel);
       const stCls = getStatusBadgeClass(t.ticketStatus);
       const photoHtml = (t.photoUrl && t.photoUrl.startsWith('http'))
@@ -2131,19 +2595,38 @@
            </div>`
         : '';
 
+      const cancelBtnHtml = canCancel
+        ? `<button type="button" onclick="openCancelTicketModal('${escapeAttr(t.ticketId)}')"
+             class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold transition cursor-pointer inline-flex items-center gap-1">
+             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+             </svg>
+             <span>ยกเลิกการแจ้ง</span>
+           </button>`
+        : '';
+
+      const cardClasses = cancelled
+        ? 'bg-slate-100/80 border-slate-200/90 opacity-85'
+        : (isLookupHighlight
+          ? 'bg-white border-brand-300 ring-2 ring-brand-500/15 shadow-card'
+          : 'bg-slate-50/70 border-slate-200');
+
       return `
-        <div class="rounded-2xl border p-4 sm:p-5 space-y-3 ${isLookupHighlight ? 'bg-white border-brand-300 ring-2 ring-brand-500/15 shadow-card' : 'bg-slate-50/70 border-slate-200'}">
+        <div class="rounded-2xl border p-4 sm:p-5 space-y-3 transition ${cardClasses}">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-mono text-xs font-bold bg-white border border-slate-200 text-slate-900 px-2.5 py-1 rounded-lg">${escapeHtml(t.ticketId)}</span>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${prCls}">${escapeHtml(t.priorityLabel)}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${stCls}">${escapeHtml(t.ticketStatus || 'รอดำเนินการ')}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${stCls}">${escapeHtml(cancelled ? 'ยกเลิกแล้ว' : (t.ticketStatus || 'รอดำเนินการ'))}</span>
             </div>
-            <span class="text-[11px] text-slate-500">แจ้งเมื่อ: ${escapeHtml(t.createdAt)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-slate-500">แจ้งเมื่อ: ${escapeHtml(t.createdAt)}</span>
+              ${cancelBtnHtml}
+            </div>
           </div>
-          <div class="text-sm font-bold text-slate-900">${escapeHtml(t.categoryName)} <span class="text-slate-400 font-normal">›</span> <span class="text-brand-700">${escapeHtml(t.subCategory)}</span></div>
+          <div class="text-sm font-bold ${cancelled ? 'text-slate-600 line-through decoration-slate-400' : 'text-slate-900'}">${escapeHtml(t.categoryName)} <span class="text-slate-400 font-normal">›</span> <span class="${cancelled ? 'text-slate-500' : 'text-brand-700'}">${escapeHtml(t.subCategory)}</span></div>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(t.details)}</p>
-          ${buildProgressStepper(t.ticketStatus)}
+          ${buildProgressStepper(t)}
           ${replyHtml}
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-slate-200/70 text-xs text-slate-500">
             <span><strong>สถานที่:</strong> ${escapeHtml(t.building)} ห้อง ${escapeHtml(t.unit)} (${escapeHtml(t.location)})</span>
@@ -2155,18 +2638,7 @@
     }
 
     function renderTicketHistory() {
-      const sheetTickets = state.mySheetTickets || [];
-      const localTickets = loadTicketsFromLocal();
-      const mergedMap = new Map();
-      sheetTickets.forEach(t => mergedMap.set(t.ticketId, t));
-      localTickets.forEach(t => {
-        if (!mergedMap.has(t.ticketId)) {
-          if (!state.resident || !t.roomCode || t.roomCode === state.resident.roomCode) {
-            mergedMap.set(t.ticketId, t);
-          }
-        }
-      });
-      const tickets = Array.from(mergedMap.values());
+      const tickets = getMergedResidentTickets();
 
       ['ticketCountBadge', 'mobileTicketCountBadge'].forEach(id => {
         const badge = document.getElementById(id);
@@ -2187,9 +2659,10 @@
       });
 
       const filtered = tickets.filter(t => {
-        if (state.trackFilter === 'emergency') return String(t.priorityLabel || '').includes('ฉุกเฉิน') || t.priority === 'emergency';
+        if (state.trackFilter === 'emergency') return (String(t.priorityLabel || '').includes('ฉุกเฉิน') || t.priority === 'emergency') && !isTicketCancelled(t);
         if (state.trackFilter === 'pending') return (t.ticketStatus || 'รอดำเนินการ') === 'รอดำเนินการ';
         if (state.trackFilter === 'done') return String(t.ticketStatus || '').includes('เสร็จ');
+        if (state.trackFilter === 'cancelled') return isTicketCancelled(t);
         return true;
       });
 
@@ -2200,7 +2673,7 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(t => buildTicketCardHtml(t, false)).join('');
+      listEl.innerHTML = filtered.map(t => buildTicketCardHtml(t, false, true)).join('');
     }
 
     async function handleLookupSubmit(e) {
@@ -2219,7 +2692,8 @@
       try {
         const data = await gasGet({ ticketId });
         if (data.status === 'found' && data.ticket) {
-          resultBox.innerHTML = buildTicketCardHtml(data.ticket, true);
+          const [enriched] = applyCancelledOverlayAndSort([data.ticket]);
+          resultBox.innerHTML = buildTicketCardHtml(enriched, true, false);
         } else if (data.status === 'error') {
           resultBox.innerHTML = `<div class="bg-rose-50 rounded-2xl border border-rose-200 p-4 text-xs sm:text-sm text-rose-700 font-medium">ระบบแจ้งข้อผิดพลาด: ${escapeHtml(data.message)}</div>`;
         } else {
@@ -2345,8 +2819,15 @@
       const stFilter = document.getElementById('adminStatusFilter').value;
       const prFilter = document.getElementById('adminPriorityFilter').value;
 
-      const filtered = state.adminTickets.filter(t => {
-        if (stFilter !== 'all' && t.ticketStatus !== stFilter) return false;
+      const sorted = applyCancelledOverlayAndSort(state.adminTickets);
+      const filtered = sorted.filter(t => {
+        if (stFilter !== 'all') {
+          if (stFilter === 'ยกเลิก') {
+            if (!isTicketCancelled(t)) return false;
+          } else if (t.ticketStatus !== stFilter) {
+            return false;
+          }
+        }
         if (prFilter !== 'all' && !(t.priorityLabel || '').includes(prFilter)) return false;
         if (q) {
           const hay = `${t.ticketId} ${t.categoryName} ${t.subCategory} ${t.unit} ${t.location} ${t.details} ${t.reporterInfo || ''}`.toLowerCase();
@@ -2362,17 +2843,21 @@
       }
 
       container.innerHTML = filtered.map(t => {
+        const cancelled = isTicketCancelled(t);
         const prCls = getPriorityBadgeClassByLabel(t.priorityLabel);
         const stCls = getStatusBadgeClass(t.ticketStatus);
         const photoHtml = (t.photoUrl && t.photoUrl.startsWith('http'))
           ? `<a href="${escapeHtml(t.photoUrl)}" target="_blank" rel="noopener noreferrer" class="text-brand-700 underline font-semibold">ดูรูปภาพหลักฐาน ↗</a>`
+          : '';
+        const cancelNoteHtml = cancelled
+          ? `<div class="rounded-xl bg-slate-100 border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">${escapeHtml(getTicketCancelNote(t))}</div>`
           : '';
         const replyHtml = t.adminReply
           ? `<div class="rounded-xl bg-brand-50/80 border border-brand-200 p-3 text-xs text-brand-900"><strong>คำตอบกลับเจ้าหน้าที่:</strong> ${escapeHtml(t.adminReply)}</div>`
           : '';
 
         return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card space-y-2.5">
+          <div class="rounded-2xl border p-4 sm:p-5 shadow-card space-y-2.5 ${cancelled ? 'bg-slate-50 border-slate-200 opacity-85' : 'bg-white border-slate-200'}">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs font-bold bg-slate-100 text-slate-900 px-2.5 py-1 rounded-lg">${escapeHtml(t.ticketId)}</span>
@@ -2386,6 +2871,7 @@
             </div>
             <div class="text-sm font-bold text-slate-900">${escapeHtml(t.categoryName)} <span class="text-slate-400 font-normal">›</span> <span class="text-brand-700">${escapeHtml(t.subCategory)}</span></div>
             <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(t.details)}</p>
+            ${cancelNoteHtml}
             ${replyHtml}
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs text-slate-500">
               <div class="flex flex-wrap gap-x-3 gap-y-1">
@@ -2411,7 +2897,7 @@
         <div>${escapeHtml(ticket.details)}</div>
         <div class="text-slate-500">ผู้แจ้ง: ${escapeHtml(ticket.reporterInfo || '-')} | สถานที่: ${escapeHtml(ticket.location)}</div>
       `;
-      document.getElementById('adminModalStatus').value = ticket.ticketStatus || 'รอดำเนินการ';
+      document.getElementById('adminModalStatus').value = isTicketCancelled(ticket) ? 'ยกเลิก' : (ticket.ticketStatus || 'รอดำเนินการ');
       document.getElementById('adminModalReply').value = ticket.adminReply || '';
       document.getElementById('adminEditModal').classList.remove('hidden');
     }
@@ -2465,7 +2951,7 @@
       const s = (status || '').trim();
       if (s.includes('เสร็จ')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       if (s.includes('กำลัง') || s.includes('รออะไหล่')) return 'bg-sky-50 text-sky-700 border-sky-200';
-      if (s.includes('ยกเลิก')) return 'bg-slate-100 text-slate-600 border-slate-200';
+      if (s.includes('ยกเลิก')) return 'bg-slate-200 text-slate-600 border-slate-300';
       return 'bg-amber-50 text-amber-800 border-amber-200';
     }
 
