@@ -611,11 +611,31 @@
                   <p id="subCategoryError" class="hidden mt-1.5 text-xs text-rose-600 font-medium">กรุณาเลือกหัวข้อย่อยของปัญหา</p>
                 </div>
                 <div>
-                  <label for="locationInput" class="block text-sm font-bold text-slate-800 mb-1.5">
+                  <label for="locationSelect" class="block text-sm font-bold text-slate-800 mb-1.5">
                     บริเวณ / จุดที่พบปัญหา <span class="text-rose-500">*</span>
                   </label>
-                  <input type="text" id="locationInput" required placeholder="เช่น โถงลิฟต์ชั้น 5, ลานจอดรถ, ภายในห้องพัก"
-                    class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                  <select id="locationSelect" required
+                    class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                    <option value="">-- เลือกบริเวณ / จุดที่พบปัญหา --</option>
+                    <option value="สวนหน้าอาคาร">สวนหน้าอาคาร</option>
+                    <option value="สนามหญ้าหลังอาคาร">สนามหญ้าหลังอาคาร</option>
+                    <option value="ลานจอดรถใต้ดิน">ลานจอดรถใต้ดิน</option>
+                    <option value="ที่จอดรถชั่วคราวชั้น 1">ที่จอดรถชั่วคราวชั้น 1</option>
+                    <option value="ฟิตเนส">ฟิตเนส</option>
+                    <option value="สระว่ายน้ำ">สระว่ายน้ำ</option>
+                    <option value="ลานดาดฟ้า">ลานดาดฟ้า</option>
+                    <option value="ส่วนกลางชั้น 1">ส่วนกลางชั้น 1</option>
+                    <option value="หน้าลิฟท์ชั้น 2">หน้าลิฟท์ชั้น 2</option>
+                    <option value="หน้าลิฟท์ชั้น 3">หน้าลิฟท์ชั้น 3</option>
+                    <option value="หน้าลิฟท์ชั้น 4">หน้าลิฟท์ชั้น 4</option>
+                    <option value="หน้าลิฟท์ชั้น 5">หน้าลิฟท์ชั้น 5</option>
+                    <option value="อื่นๆ">อื่นๆ (ระบุ)</option>
+                  </select>
+                  <!-- ช่องกรอกเพิ่มเติมเมื่อเลือก "อื่นๆ (ระบุ)" -->
+                  <div id="locationOtherWrap" class="hidden mt-2.5 animate-fade-up">
+                    <input type="text" id="locationOtherInput" placeholder="ระบุบริเวณ / จุดที่พบปัญหา เช่น ภายในห้องพัก, บันไดหนีไฟ..."
+                      class="w-full px-4 py-3 rounded-2xl border border-brand-300 bg-brand-50/40 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                  </div>
                   <p id="locationError" class="hidden mt-1.5 text-xs text-rose-600 font-medium">กรุณาระบุบริเวณที่พบปัญหา</p>
                 </div>
               </div>
@@ -1221,6 +1241,20 @@
       adminEditingId: null
     };
 
+    /**
+     * คืนค่าบริเวณ / จุดที่พบปัญหาที่ลูกบ้านเลือก (รองรับกรณีเลือก "อื่นๆ (ระบุ)")
+     */
+    function getSelectedLocationValue() {
+      const sel = document.getElementById('locationSelect');
+      if (!sel) return '';
+      const val = (sel.value || '').trim();
+      if (val === 'อื่นๆ') {
+        const otherEl = document.getElementById('locationOtherInput');
+        return otherEl ? otherEl.value.trim() : '';
+      }
+      return val;
+    }
+
     function getScriptUrl() {
       try {
         const saved = localStorage.getItem(STORAGE_KEYS.CUSTOM_URL);
@@ -1672,8 +1706,15 @@
         document.getElementById('subCategoryError').classList.remove('hidden');
         ok = false;
       }
-      if (!document.getElementById('locationInput').value.trim()) {
-        document.getElementById('locationError').classList.remove('hidden');
+      const locSel = document.getElementById('locationSelect');
+      const locErr = document.getElementById('locationError');
+      if (!locSel.value) {
+        locErr.textContent = 'กรุณาเลือกบริเวณ / จุดที่พบปัญหา';
+        locErr.classList.remove('hidden');
+        ok = false;
+      } else if (locSel.value === 'อื่นๆ' && !document.getElementById('locationOtherInput').value.trim()) {
+        locErr.textContent = 'กรุณาระบุบริเวณ / จุดที่พบปัญหาเพิ่มเติม';
+        locErr.classList.remove('hidden');
         ok = false;
       }
       return ok;
@@ -1711,7 +1752,7 @@
       const cat = CATEGORIES.find(c => c.id === state.selectedCategoryId);
       const subIdx = document.getElementById('subCategorySelect').value;
       const subName = (cat && subIdx !== '' && cat.subCategories[Number(subIdx)]) ? cat.subCategories[Number(subIdx)].name : '-';
-      const loc = document.getElementById('locationInput').value.trim() || '-';
+      const loc = getSelectedLocationValue() || '-';
       const det = document.getElementById('detailsInput').value.trim() || '-';
       const pr = PRIORITY_META[state.priority] || PRIORITY_META.normal;
       const photoText = state.photoDataUrl ? `แนบรูปภาพแล้ว (${escapeHtml(state.photoFileName || 'รูปหลักฐาน')})` : 'ไม่ได้แนบรูปภาพ';
@@ -2311,12 +2352,31 @@
         if (cat && e.target.value !== '') renderQuickChips(cat.subCategories[Number(e.target.value)]);
       });
 
+      // จัดการการเลือกบริเวณ / จุดที่พบปัญหา และการแสดงช่องกรอกเมื่อเลือก "อื่นๆ (ระบุ)"
+      document.getElementById('locationSelect').addEventListener('change', (e) => {
+        document.getElementById('locationError').classList.add('hidden');
+        const isOther = e.target.value === 'อื่นๆ';
+        const otherWrap = document.getElementById('locationOtherWrap');
+        const otherInput = document.getElementById('locationOtherInput');
+        otherWrap.classList.toggle('hidden', !isOther);
+        otherInput.required = isOther;
+        if (isOther) {
+          otherInput.focus();
+        } else {
+          otherInput.value = '';
+        }
+      });
+
+      document.getElementById('locationOtherInput').addEventListener('input', () => {
+        document.getElementById('locationError').classList.add('hidden');
+      });
+
       document.getElementById('detailsInput').addEventListener('input', () => {
         document.getElementById('detailsError').classList.add('hidden');
         checkEmergencyKeywords();
       });
 
-      ['locationInput', 'unitInput', 'nameInput', 'contactInput'].forEach(id => {
+      ['unitInput', 'nameInput', 'contactInput'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => {
           const errEl = document.getElementById(id.replace('Input', 'Error'));
           if (errEl) errEl.classList.add('hidden');
@@ -2480,7 +2540,7 @@
           building: document.getElementById('buildingSelect').value,
           roomCode: state.resident.roomCode,
           unit: isAnon ? 'ไม่ระบุ' : `${state.resident.roomFormatted} (${state.resident.roomCode})`,
-          location: document.getElementById('locationInput').value.trim(),
+          location: getSelectedLocationValue(),
           details: document.getElementById('detailsInput').value.trim(),
           anonymous: isAnon,
           name: isAnon ? 'ไม่ประสงค์ออกนาม' : document.getElementById('nameInput').value.trim(),
@@ -2535,6 +2595,15 @@
       document.getElementById('routingIndicator').classList.add('hidden');
       document.getElementById('emergencyAutoBanner').classList.add('hidden');
       document.getElementById('submitErrorBox').classList.add('hidden');
+
+      // รีเซ็ตช่องระบุบริเวณเพิ่มเติม ("อื่นๆ")
+      const otherWrap = document.getElementById('locationOtherWrap');
+      const otherInput = document.getElementById('locationOtherInput');
+      if (otherWrap) otherWrap.classList.add('hidden');
+      if (otherInput) {
+        otherInput.value = '';
+        otherInput.required = false;
+      }
 
       ['categoryError', 'subCategoryError', 'locationError', 'detailsError', 'unitError', 'nameError', 'contactError'].forEach(id => {
         const el = document.getElementById(id);
