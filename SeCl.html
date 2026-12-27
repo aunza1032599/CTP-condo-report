@@ -52,6 +52,23 @@
 
   <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-5 pb-10 space-y-5 animate-fade-up">
 
+    <!-- แถบข้อมูลลูกบ้านที่เข้าสู่ระบบแล้ว -->
+    <div id="residentSessionBar" class="hidden rounded-2xl bg-white border border-slate-200/90 shadow-sm p-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="sessionRoomBadge" class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold text-xs flex items-center justify-center shrink-0 font-mono">-</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span id="sessionRoomTitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">ห้อง -</span>
+          </div>
+          <div id="sessionRoomSub" class="text-[11px] text-slate-500 truncate">เบอร์โทรเข้าระบบ: -</div>
+        </div>
+      </div>
+      <button type="button" onclick="logoutResident()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-700 hover:text-rose-700 text-xs font-bold transition cursor-pointer shrink-0">
+        ออกจากระบบ
+      </button>
+    </div>
+
     <!-- แบนเนอร์หมวดหมู่เฉพาะจุด -->
     <section class="rounded-3xl bg-gradient-to-br from-rose-700 via-red-900 to-slate-900 text-white p-5 sm:p-6 shadow-lg space-y-3">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold text-rose-100">
@@ -65,78 +82,81 @@
       <div id="sessionAutoBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-semibold"></div>
     </section>
 
-    <!-- แบบฟอร์มแจ้งปัญหาด่วน -->
-    <form id="qrReportForm" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5" novalidate>
-
-      <!-- 1. ปุ่มเลือกอาการด่วน -->
-      <div class="space-y-2.5">
-        <label class="block text-sm font-bold text-slate-900">1. แตะเลือกปัญหาที่พบ <span class="text-xs font-normal text-slate-500">(เลือกได้มากกว่า 1 ข้อ)</span></label>
-        <div id="quickChipsList" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <!-- 2. บริเวณ / จุดประจำการที่พบปัญหา -->
-      <div>
-        <label for="locationSelect" class="block text-sm font-bold text-slate-800 mb-1.5">จุดที่พบปัญหา <span class="text-rose-500">*</span></label>
-        <select id="locationSelect" required class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
-          <option value="ป้อม รปภ. ทางเข้า-ออกโครงการ" selected>ป้อม รปภ. ทางเข้า-ออกโครงการ</option>
-          <option value="ลานจอดรถใต้ดิน">ลานจอดรถใต้ดิน</option>
-          <option value="ที่จอดรถชั่วคราวชั้น 1">ที่จอดรถชั่วคราวชั้น 1</option>
-          <option value="ส่วนกลางชั้น 1 / ล็อบบี้">ส่วนกลางชั้น 1 / ล็อบบี้</option>
-          <option value="บริเวณรอบอาคาร / สวน">บริเวณรอบอาคาร / สวน</option>
-          <option value="อื่นๆ">อื่นๆ (ระบุ)</option>
-        </select>
-        <input type="text" id="locationOtherInput" placeholder="ระบุจุดหรือบริเวณที่พบเหตุเพิ่มเติม..." class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl border border-rose-300 bg-rose-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
-      </div>
-
-      <!-- 3. ระดับความเร่งด่วน -->
-      <div class="space-y-2">
-        <label class="block text-sm font-bold text-slate-800">ระดับความเร่งด่วน</label>
-        <div id="emergencyAutoBanner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 font-semibold">
-          ตรวจพบคำสำคัญฉุกเฉิน ระบบปรับระดับเป็น "ฉุกเฉิน (Emergency)" อัตโนมัติ หากเร่งด่วนมากโทร 099-179-6499 ทันที
+    <!-- หน้าจอบังคับเข้าสู่ระบบลูกบ้านก่อนแจ้งเรื่อง -->
+    <section id="authGateSection" class="hidden bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7 space-y-5 animate-fade-up">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 mx-auto flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
         </div>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-priority="normal" onclick="selectPriority('normal', true)" class="priority-btn p-3 rounded-2xl border-2 text-center text-xs font-bold cursor-pointer transition">ปกติ</button>
-          <button type="button" data-priority="high" onclick="selectPriority('high', true)" class="priority-btn p-3 rounded-2xl border-2 text-center text-xs font-bold cursor-pointer transition">ด่วน</button>
-          <button type="button" data-priority="emergency" onclick="selectPriority('emergency', true)" class="priority-btn p-3 rounded-2xl border-2 text-center text-xs font-bold cursor-pointer transition">ฉุกเฉิน</button>
+        <h3 class="text-lg font-bold text-slate-900">กรุณาเข้าสู่ระบบลูกบ้านก่อนแจ้งเรื่อง</h3>
+        <p class="text-xs sm:text-sm text-slate-500">เข้าสู่ระบบด้วยเลขห้องพักและเบอร์โทรศัพท์ที่ลงทะเบียนไว้ เพื่อดึงข้อมูลห้องพักและช่องทางติดต่อให้อัตโนมัติ</p>
+      </div>
+
+      <form id="qrLoginForm" class="space-y-3.5" novalidate>
+        <div>
+          <label for="loginRoomInput" class="block text-xs font-bold text-slate-700 mb-1">เลขห้องพัก (4–5 หลัก) <span class="text-rose-500">*</span></label>
+          <input type="text" id="loginRoomInput" inputmode="numeric" required placeholder="เช่น 88/125 หรือ 88125"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
         </div>
-      </div>
+        <div>
+          <label for="loginPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">เบอร์โทรศัพท์ที่ลงทะเบียนไว้ <span class="text-rose-500">*</span></label>
+          <input type="tel" id="loginPhoneInput" inputmode="numeric" maxlength="12" required placeholder="08x-xxx-xxxx"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </div>
+        <div id="loginErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium"></div>
+        <button type="submit" id="loginSubmitBtn"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-700 to-slate-900 hover:from-rose-800 hover:to-slate-950 text-white font-bold text-sm shadow-md transition cursor-pointer disabled:opacity-60">
+          เข้าสู่ระบบเพื่อแจ้งเรื่อง
+        </button>
+      </form>
 
-      <!-- 4. รายละเอียด -->
-      <div>
-        <label for="detailsInput" class="block text-sm font-bold text-slate-800 mb-1.5">รายละเอียดเหตุการณ์และช่วงเวลา <span class="text-rose-500">*</span></label>
-        <textarea id="detailsInput" rows="4" required placeholder="อธิบายเหตุการณ์ ช่วงเวลา หรือจุดประจำการที่พบปัญหาเพื่อให้ฝ่ายบริหารตรวจสอบได้ตรงจุด..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
-        <p id="detailsError" class="hidden mt-1 text-xs text-rose-600 font-medium">กรุณาระบุรายละเอียดของปัญหา</p>
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <span class="text-slate-500">ยังไม่เคยลงทะเบียนลูกบ้าน?</span>
+        <a href="login.html" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 font-bold transition">
+          ไปหน้าสมัครสมาชิก / เปลี่ยนเบอร์โทร →
+        </a>
       </div>
+    </section>
 
-      <!-- 5. แนบรูปภาพ -->
-      <div class="space-y-2">
-        <label class="block text-sm font-bold text-slate-800">แนบรูปภาพหลักฐาน <span class="text-xs font-normal text-slate-400">(ไม่บังคับ)</span></label>
-        <div class="border-2 border-dashed border-slate-300 hover:border-rose-500 rounded-2xl p-4 bg-slate-50/70 transition">
-          <label for="photoInput" id="photoUploadPrompt" class="flex items-center justify-between gap-3 cursor-pointer">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-rose-700 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-              </div>
-              <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">ถ่ายภาพหรือเลือกรูปหลักฐาน</div>
-                <div class="text-[11px] text-slate-500">ข้อมูลถูกเก็บเป็นความลับสำหรับฝ่ายบริหารโครงการ</div>
-              </div>
-            </div>
-            <span class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-rose-800 shrink-0">เลือกรูป</span>
+    <!-- แบบฟอร์มแจ้งปัญหาด่วน (แสดงหลังเข้าสู่ระบบแล้วเท่านั้น) -->
+    <form id="qrReportForm" class="hidden bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5" novalidate>
+      <!-- 6. ข้อมูลผู้แจ้ง (ดึงจากระบบล็อกอินอัตโนมัติ) -->
+      <div class="pt-4 border-t border-slate-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-sm font-bold text-slate-900">ข้อมูลห้องพักและช่องทางติดต่อ</span>
+            <p class="text-[11px] text-rose-700 font-medium">ดึงข้อมูลอัตโนมัติจากบัญชีที่เข้าสู่ระบบ</p>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+            <input type="checkbox" id="anonymousToggle" class="w-4 h-4 rounded text-rose-600">
+            <span class="text-xs font-bold text-slate-700">ไม่ประสงค์ออกนาม</span>
           </label>
-          <input type="file" id="photoInput" accept="image/*" class="hidden">
-          <div id="photoPreviewBox" class="hidden flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <img id="photoPreviewImg" src="" alt="พรีวิวรูป" class="w-14 h-14 object-cover rounded-xl border border-slate-200 bg-white shrink-0">
-              <div class="min-w-0">
-                <p id="photoFileName" class="text-xs font-bold text-slate-800 truncate"></p>
-                <p id="photoFileMeta" class="text-[11px] text-emerald-600 font-semibold"></p>
-              </div>
-            </div>
-            <button type="button" onclick="removePhoto()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 cursor-pointer shrink-0">ลบรูป</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="buildingSelect" class="block text-xs font-bold text-slate-700 mb-1">ชั้น <span class="text-rose-500">*</span></label>
+            <select id="buildingSelect" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="ชั้น 1">ชั้น 1</option>
+              <option value="ชั้น 2">ชั้น 2</option>
+              <option value="ชั้น 3">ชั้น 3</option>
+              <option value="ชั้น 4">ชั้น 4</option>
+              <option value="ชั้น 5">ชั้น 5</option>
+            </select>
+          </div>
+          <div>
+            <label for="unitInput" class="block text-xs font-bold text-slate-700 mb-1">เลขห้องพัก (จากระบบล็อกอิน)</label>
+            <input type="text" id="unitInput" readonly placeholder="ดึงจากระบบล็อกอิน" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800 text-sm focus:outline-none">
+          </div>
+          <div>
+            <label for="nameInput" class="block text-xs font-bold text-slate-700 mb-1">ชื่อผู้แจ้ง <span id="nameReq" class="text-rose-500">*</span></label>
+            <input type="text" id="nameInput" placeholder="ชื่อ-นามสกุล หรือชื่อเล่น" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+          </div>
+          <div>
+            <label for="contactInput" class="block text-xs font-bold text-slate-700 mb-1">เบอร์โทรติดต่อกลับ <span id="contactReq" class="text-rose-500">*</span></label>
+            <input type="tel" id="contactInput" readonly placeholder="ดึงจากระบบล็อกอิน" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800 text-sm focus:outline-none">
           </div>
         </div>
       </div>
@@ -278,26 +298,123 @@
     document.addEventListener('DOMContentLoaded', () => {
       renderChips();
       selectPriority('normal', false);
-      prefillResidentSession();
       bindEvents();
+      checkResidentAuth();
     });
 
-    function prefillResidentSession() {
+    /** โหลดและตรวจสอบสถานะการเข้าสู่ระบบลูกบ้าน */
+    function loadResidentSession() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.RESIDENT_SESSION);
-        if (!raw) return;
-        const r = JSON.parse(raw);
-        if (!r || !r.roomCode) return;
-        state.resident = r;
-        const m = String(r.building || '').match(/[1-5]/);
-        if (m) document.getElementById('buildingSelect').value = 'ชั้น ' + m[0];
-        document.getElementById('unitInput').value = `${r.roomFormatted || r.roomCode} (${r.roomCode})`;
-        if (r.name) document.getElementById('nameInput').value = r.name;
-        if (r.phone) document.getElementById('contactInput').value = r.phone;
-        const badge = document.getElementById('sessionAutoBadge');
-        badge.textContent = `ดึงข้อมูลห้อง ${r.roomFormatted || r.roomCode} อัตโนมัติแล้ว`;
-        badge.classList.remove('hidden');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.roomCode && parsed.phone) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveResidentSession(resident) {
+      state.resident = { ...resident, loggedInAt: new Date().toISOString() };
+      try {
+        localStorage.setItem(STORAGE_KEYS.RESIDENT_SESSION, JSON.stringify(state.resident));
       } catch (_) {}
+    }
+
+    function checkResidentAuth() {
+      state.resident = loadResidentSession();
+      if (state.resident) {
+        document.getElementById('authGateSection').classList.add('hidden');
+        document.getElementById('qrReportForm').classList.remove('hidden');
+        prefillResidentSession();
+      } else {
+        document.getElementById('residentSessionBar').classList.add('hidden');
+        document.getElementById('sessionAutoBadge').classList.add('hidden');
+        document.getElementById('qrReportForm').classList.add('hidden');
+        document.getElementById('authGateSection').classList.remove('hidden');
+      }
+    }
+
+    function prefillResidentSession() {
+      if (!state.resident) return;
+      const r = state.resident;
+      const m = String(r.building || '').match(/[1-5]/);
+      const floorText = m ? ('ชั้น ' + m[0]) : 'ชั้น 1';
+      document.getElementById('buildingSelect').value = floorText;
+
+      const unitEl = document.getElementById('unitInput');
+      unitEl.value = `${r.roomFormatted || r.roomCode} (${r.roomCode})`;
+      unitEl.readOnly = true;
+
+      const isAnon = document.getElementById('anonymousToggle').checked;
+      if (!isAnon) {
+        const nameEl = document.getElementById('nameInput');
+        const contactEl = document.getElementById('contactInput');
+        nameEl.value = r.name || '';
+        contactEl.value = r.phone || '';
+        contactEl.readOnly = true;
+      }
+
+      document.getElementById('sessionRoomBadge').textContent = r.roomFormatted || r.roomCode;
+      document.getElementById('sessionRoomTitle').textContent = `ห้อง ${r.roomFormatted || r.roomCode}${r.name ? ' • ' + r.name : ''}`;
+      document.getElementById('sessionRoomSub').textContent = `${floorText} • เบอร์โทร: ${r.phone}`;
+      document.getElementById('residentSessionBar').classList.remove('hidden');
+
+      const badge = document.getElementById('sessionAutoBadge');
+      badge.textContent = `เข้าสู่ระบบแล้ว • ห้อง ${r.roomFormatted || r.roomCode}`;
+      badge.classList.remove('hidden');
+    }
+
+    async function handleInlineLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('loginErrorBox');
+      errBox.classList.add('hidden');
+
+      const roomRaw = (document.getElementById('loginRoomInput').value || '').trim();
+      const phoneRaw = (document.getElementById('loginPhoneInput').value || '').trim();
+      const roomCode = roomRaw.replace(/\D/g, '');
+      const phone = phoneRaw.replace(/[\s\-()]/g, '');
+
+      if (!/^\d{4,5}$/.test(roomCode)) {
+        errBox.textContent = 'กรุณากรอกเลขห้องพัก 4–5 หลักให้ถูกต้อง (เช่น 88/125 หรือ 88125)';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!/^0\d{8,9}$/.test(phone)) {
+        errBox.textContent = 'กรุณากรอกเบอร์โทรศัพท์ที่ลงทะเบียนไว้ให้ถูกต้อง (ขึ้นต้นด้วย 0 จำนวน 9–10 หลัก)';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบข้อมูลสมาชิก...';
+
+      try {
+        const res = await gasPost({ action: 'resident_login', roomCode, phone });
+        if (res && res.status === 'success' && res.resident) {
+          saveResidentSession(res.resident);
+          document.getElementById('qrLoginForm').reset();
+          checkResidentAuth();
+          showToast(`ยินดีต้อนรับ ห้อง ${res.resident.roomFormatted || res.resident.roomCode}`, 'success');
+        } else {
+          errBox.textContent = (res && res.message) || 'ไม่พบข้อมูลเลขห้องหรือเบอร์โทรศัพท์ไม่ตรงกับในระบบ';
+          errBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        errBox.textContent = err.message || 'ไม่สามารถเชื่อมต่อระบบตรวจสอบสมาชิกได้ กรุณาลองใหม่อีกครั้ง';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'เข้าสู่ระบบเพื่อแจ้งเรื่อง';
+      }
+    }
+
+    function logoutResident() {
+      state.resident = null;
+      try { localStorage.removeItem(STORAGE_KEYS.RESIDENT_SESSION); } catch (_) {}
+      showToast('ออกจากระบบลูกบ้านเรียบร้อยแล้ว', 'info');
+      checkResidentAuth();
     }
 
     function renderChips() {
@@ -352,17 +469,19 @@
       });
       document.getElementById('anonymousToggle').addEventListener('change', e => {
         const anon = e.target.checked;
-        ['unitInput', 'nameInput', 'contactInput'].forEach(id => {
+        ['nameInput', 'contactInput'].forEach(id => {
           const el = document.getElementById(id);
           el.disabled = anon;
           el.classList.toggle('bg-slate-100', anon);
+          el.classList.toggle('text-slate-400', anon);
           if (anon) el.value = '';
         });
-        ['unitReq', 'nameReq', 'contactReq'].forEach(id => document.getElementById(id).classList.toggle('hidden', anon));
+        ['nameReq', 'contactReq'].forEach(id => document.getElementById(id).classList.toggle('hidden', anon));
         if (!anon) prefillResidentSession();
       });
       document.getElementById('photoInput').addEventListener('change', handlePhoto);
       document.getElementById('qrReportForm').addEventListener('submit', handleSubmit);
+      document.getElementById('qrLoginForm').addEventListener('submit', handleInlineLogin);
     }
 
     function handlePhoto(e) {
@@ -469,6 +588,9 @@
         clearTimeout(timer);
         return JSON.parse(await res.text());
       } catch (_) {
+        if (payload.action === 'resident_login') {
+          return await gasJsonp(payload, 9000);
+        }
         return await gasIframePost(payload, 15000);
       }
     }
@@ -478,6 +600,12 @@
       const errBox = document.getElementById('submitErrorBox');
       errBox.classList.add('hidden');
 
+      if (!state.resident) {
+        showToast('กรุณาเข้าสู่ระบบลูกบ้านก่อนส่งเรื่องร้องเรียน', 'error');
+        checkResidentAuth();
+        return;
+      }
+
       const locSel = document.getElementById('locationSelect').value;
       const locationVal = locSel === 'อื่นๆ' ? document.getElementById('locationOtherInput').value.trim() : locSel;
       const detailsVal = document.getElementById('detailsInput').value.trim();
@@ -485,8 +613,8 @@
 
       if (!locationVal) { showToast('กรุณาระบุจุดที่พบปัญหา', 'error'); return; }
       if (!detailsVal) { document.getElementById('detailsError').classList.remove('hidden'); showToast('กรุณากรอกรายละเอียดปัญหา', 'error'); return; }
-      if (!isAnon && (!document.getElementById('unitInput').value.trim() || !document.getElementById('nameInput').value.trim() || !document.getElementById('contactInput').value.trim())) {
-        showToast('กรุณากรอกเลขห้อง ชื่อ และเบอร์ติดต่อ หรือเลือกไม่ประสงค์ออกนาม', 'error');
+      if (!isAnon && (!document.getElementById('nameInput').value.trim() || !document.getElementById('contactInput').value.trim())) {
+        showToast('กรุณากรอกชื่อผู้แจ้ง หรือเลือกไม่ประสงค์ออกนาม', 'error');
         return;
       }
 
@@ -499,7 +627,7 @@
         const now = new Date();
         const ticketId = `CMP-${String(now.getFullYear()).slice(-2)}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}-${Math.floor(1000+Math.random()*9000)}`;
         const nowStr = now.toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-        const unitVal = isAnon ? 'ไม่ระบุ' : document.getElementById('unitInput').value.trim();
+        const unitVal = isAnon ? 'ไม่ระบุ' : `${state.resident.roomFormatted || state.resident.roomCode} (${state.resident.roomCode})`;
 
         const payload = {
           action: 'create_ticket',
@@ -512,7 +640,7 @@
           subCategory: STATION.subCategory,
           routingTeam: STATION.routingTeam,
           building: document.getElementById('buildingSelect').value,
-          roomCode: state.resident ? state.resident.roomCode : unitVal.replace(/\D/g, ''),
+          roomCode: state.resident.roomCode,
           unit: unitVal,
           location: locationVal,
           details: detailsVal,
@@ -574,12 +702,12 @@
       removePhoto();
       document.getElementById('locationOtherInput').classList.add('hidden');
       document.getElementById('emergencyAutoBanner').classList.add('hidden');
-      ['unitInput', 'nameInput', 'contactInput'].forEach(id => {
+      ['nameInput', 'contactInput'].forEach(id => {
         const el = document.getElementById(id);
         el.disabled = false;
-        el.classList.remove('bg-slate-100');
+        el.classList.remove('bg-slate-100', 'text-slate-400');
       });
-      ['unitReq', 'nameReq', 'contactReq'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+      ['nameReq', 'contactReq'].forEach(id => document.getElementById(id).classList.remove('hidden'));
       prefillResidentSession();
     }
 
