@@ -336,10 +336,14 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      renderChips();
-      selectPriority('normal', false);
-      bindEvents();
-      checkResidentAuth();
+      try {
+        checkResidentAuth();
+        renderChips();
+        selectPriority('normal', false);
+        bindEvents();
+      } catch (err) {
+        console.error('Init error:', err);
+      }
     });
 
     /** โหลดและตรวจสอบสถานะการเข้าสู่ระบบลูกบ้าน */
@@ -472,6 +476,258 @@
           .catch(() => checkResidentAuth());
       } else {
         checkResidentAuth();
+      }
+    }
+
+    /** แสดงปุ่มเลือกอาการด่วน (Quick Issue Chips) */
+    function renderChips() {
+      const listEl = document.getElementById('quickChipsList');
+      if (!listEl) return;
+      listEl.innerHTML = STATION.chips.map(chip => {
+        const active = state.selectedChips.has(chip);
+        const cls = active
+          ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+          : 'bg-white text-slate-700 border-slate-300 hover:border-amber-400 hover:bg-amber-50/50';
+        return `<button type="button" onclick="toggleChip('${escapeAttr(chip)}')" class="px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 cursor-pointer ${cls}">${active ? '✓ ' : '+ '}${escapeHtml(chip)}</button>`;
+      }).join('');
+    }
+
+    function toggleChip(chip) {
+      const det = document.getElementById('detailsInput');
+      if (state.selectedChips.has(chip)) {
+        state.selectedChips.delete(chip);
+      } else {
+        state.selectedChips.add(chip);
+        const cur = det.value.trim();
+        if (!cur.includes(chip)) det.value = cur ? `${cur}, ${chip}` : `พบปัญหา: ${chip}`;
+      }
+      renderChips();
+      checkEmergency();
+    }
+
+    /** เลือกระดับความเร่งด่วนและตรวจจับคำสำคัญฉุกเฉิน */
+    function selectPriority(level, isManual) {
+      state.priority = level;
+      if (isManual) state.priorityLocked = true;
+      document.querySelectorAll('.priority-btn').forEach(btn => {
+        const active = btn.dataset.priority === level;
+        const meta = PRIORITY_META[level] || PRIORITY_META.normal;
+        btn.className = 'priority-btn p-3 rounded-2xl border-2 text-center text-xs font-bold cursor-pointer transition ' +
+          (active ? meta.activeCls : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50');
+      });
+    }
+
+    function checkEmergency() {
+      const txt = (document.getElementById('detailsInput').value || '') + ' ' + Array.from(state.selectedChips).join(' ');
+      const matched = EMERGENCY_KEYWORDS.some(kw => txt.includes(kw));
+      document.getElementById('emergencyAutoBanner').classList.toggle('hidden', !matched);
+      if (matched && state.priority !== 'emergency') selectPriority('emergency', false);
+      else if (!matched && !state.priorityLocked && state.priority === 'emergency') selectPriority('normal', false);
+    }
+
+    /** ผูกเหตุการณ์ของฟอร์มล็อกอินและฟอร์มแจ้งปัญหา */
+    function bindEvents() {
+      const loginForm = document.getElementById('qrLoginForm');
+      if (loginForm) loginForm.addEventListener('submit', handleInlineLogin);
+
+      document.getElementById('locationSelect').addEventListener('change', (e) => {
+        const other = document.getElementById('locationOtherInput');
+        const isOther = e.target.value === 'อื่นๆ';
+        other.classList.toggle('hidden', !isOther);
+        other.required = isOther;
+        if (isOther) other.focus();
+        else other.value = '';
+      });
+
+      document.getElementById('detailsInput').addEventListener('input', () => {
+        document.getElementById('detailsError').classList.add('hidden');
+        checkEmergency();
+      });
+
+      document.getElementById('anonymousToggle').addEventListener('change', (e) => {
+        const isAnon = e.target.checked;
+        ['nameInput', 'contactInput'].forEach(id => {
+          const el = document.getElementById(id);
+          el.disabled = isAnon;
+          el.classList.toggle('bg-slate-100', isAnon);
+          el.classList.toggle('text-slate-400', isAnon);
+          if (isAnon) el.value = '';
+        });
+        ['nameReq', 'contactReq'].forEach(id => document.getElementById(id).classList.toggle('hidden', isAnon));
+        if (!isAnon && state.resident) {
+          document.getElementById('nameInput').value = state.resident.name || '';
+          document.getElementById('contactInput').value = state.resident.phone || '';
+        }
+      });
+
+      document.getElementById('photoInput').addEventListener('change', handlePhoto);
+      document.getElementById('qrReportForm').addEventListener('submit', handleSubmit);
+    }
+
+    /** ย่อขนาดและพรีวิวรูปภาพหลักฐานก่อนอัปโหลด */
+    function handlePhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น (JPG, PNG)', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 1024;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            state.photoDataUrl = dataUrl;
+            state.photoFileName = file.name;
+            const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+            document.getElementById('photoPreviewImg').src = dataUrl;
+            document.getElementById('photoFileName').textContent = file.name;
+            document.getElementById('photoFileMeta').textContent = `พร้อมอัปโหลด (${kb} KB)`;
+            document.getElementById('photoUploadPrompt').classList.add('hidden');
+            document.getElementById('photoPreviewBox').classList.remove('hidden');
+          } catch (_) {
+            showToast('ไม่สามารถประมวลผลรูปภาพได้ กรุณาลองรูปอื่น', 'error');
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto() {
+      state.photoDataUrl = null;
+      state.photoFileName = null;
+      document.getElementById('photoInput').value = '';
+      document.getElementById('photoPreviewImg').src = '';
+      document.getElementById('photoUploadPrompt').classList.remove('hidden');
+      document.getElementById('photoPreviewBox').classList.add('hidden');
+    }
+
+    /** ระบบเชื่อมต่อ Google Apps Script (fetch + JSONP/Iframe fallback) */
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function gasJsonp(params = {}, timeoutMs = 9000) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__condocareQrCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const query = new URLSearchParams({ ...params, callback: cbName });
+        const script = document.createElement('script');
+        script.async = true;
+        const cleanup = () => {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error('เชื่อมต่อ Google Apps Script ไม่สำเร็จ')); };
+        const timer = setTimeout(() => { cleanup(); reject(new Error('หมดเวลาการเชื่อมต่อ Google Apps Script')); }, timeoutMs);
+        const baseUrl = getScriptUrl();
+        script.src = baseUrl + (baseUrl.includes('?') ? '&' : '?') + query.toString();
+        document.head.appendChild(script);
+      });
+    }
+
+    function gasIframePost(payload, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        const reqId = 'qr_req_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const frameName = 'gas_qr_frame_' + reqId;
+        let settled = false, formSubmitted = false, iframeLoaded = false;
+
+        const iframe = document.createElement('iframe');
+        iframe.name = frameName;
+        iframe.style.display = 'none';
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = getScriptUrl();
+        form.target = frameName;
+        form.style.display = 'none';
+
+        const addField = (n, v) => {
+          const inp = document.createElement('input');
+          inp.type = 'hidden'; inp.name = n; inp.value = v;
+          form.appendChild(inp);
+        };
+        addField('payload', JSON.stringify(payload));
+        addField('transport', 'iframe');
+        addField('requestId', reqId);
+
+        const cleanup = () => {
+          window.removeEventListener('message', onMessage);
+          clearTimeout(timer);
+          setTimeout(() => {
+            if (form.parentNode) form.parentNode.removeChild(form);
+            if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+          }, 500);
+        };
+        const finish = (err, data) => {
+          if (settled) return;
+          settled = true; cleanup();
+          if (err) reject(err); else resolve(data);
+        };
+        const onMessage = (ev) => {
+          if (ev.data && ev.data.source === 'condocare_gas' && ev.data.requestId === reqId) {
+            finish(null, ev.data.result || { status: 'error', message: 'ไม่ได้รับผลลัพธ์จากเซิร์ฟเวอร์' });
+          }
+        };
+        window.addEventListener('message', onMessage);
+
+        iframe.onload = () => {
+          if (!formSubmitted || iframeLoaded || settled) return;
+          iframeLoaded = true;
+          setTimeout(async () => {
+            if (settled) return;
+            if (payload.ticketId) {
+              try {
+                const verify = await gasJsonp({ ticketId: payload.ticketId }, 6000);
+                if (verify && verify.status === 'found') {
+                  finish(null, { status: 'success', ticketId: payload.ticketId, photoUrl: verify.ticket && verify.ticket.photoUrl });
+                  return;
+                }
+              } catch (_) {}
+            }
+            finish(new Error('ไม่สามารถยืนยันการบันทึกข้อมูลกับ Google Apps Script ได้'));
+          }, 1800);
+        };
+
+        const timer = setTimeout(() => finish(new Error('หมดเวลาการเชื่อมต่อกับ Google Apps Script')), timeoutMs);
+        document.body.appendChild(iframe);
+        document.body.appendChild(form);
+        formSubmitted = true;
+        form.submit();
+      });
+    }
+
+    async function gasPost(payload) {
+      try {
+        const res = await fetchWithTimeout(getScriptUrl(), {
+          method: 'POST',
+          redirect: 'follow',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }, 10000);
+        return JSON.parse(await res.text());
+      } catch (_) {
+        if (payload.action === 'resident_login') return await gasJsonp(payload, 9000);
+        return await gasIframePost(payload, 15000);
       }
     }
 
