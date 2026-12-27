@@ -80,13 +80,26 @@
   <!-- การ์ดหลักสำหรับเข้าสู่ระบบ / สมัครสมาชิก / เปลี่ยนเบอร์โทรศัพท์ -->
   <main class="relative z-10 max-w-md w-full mx-auto my-auto space-y-4">
 
+    <!-- แถบแจ้งเตือนกรณีสแกนมาจากจุด QR เฉพาะหมวด -->
+    <div id="redirectContextBox" class="hidden rounded-2xl bg-brand-500/20 border border-brand-300/35 backdrop-blur-md px-4 py-3 text-white flex items-center gap-3 animate-fade-up">
+      <div class="w-8 h-8 rounded-xl bg-brand-400/25 border border-brand-200/30 flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4 text-brand-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+        </svg>
+      </div>
+      <div class="text-xs leading-snug">
+        <div class="font-bold text-brand-100" id="redirectContextTitle">กำลังเข้าสู่หน้าแจ้งปัญหาเฉพาะจุด</div>
+        <div class="text-slate-200/90 text-[11px]">เมื่อเข้าสู่ระบบแล้ว ระบบจะพากลับไปยังหน้าแจ้งเรื่องเดิมให้อัตโนมัติ</div>
+      </div>
+    </div>
+
     <!-- แถบแจ้งเตือนกรณีเข้าสู่ระบบค้างไว้อยู่แล้ว -->
     <div id="alreadyLoggedInBox" class="hidden rounded-2xl bg-emerald-500/15 border border-emerald-400/30 backdrop-blur-md p-4 text-white flex items-center justify-between gap-3 animate-fade-up">
       <div class="text-xs space-y-0.5 min-w-0">
         <div class="font-bold text-emerald-200">คุณเข้าสู่ระบบอยู่แล้ว</div>
         <div id="alreadyLoggedInText" class="text-slate-200 truncate">ห้อง -</div>
       </div>
-      <a href="index.html" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition shrink-0 shadow-sm">
+      <a id="alreadyLoggedInLink" href="index.html" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition shrink-0 shadow-sm">
         ไปหน้าแจ้งเรื่อง →
       </a>
     </div>
@@ -344,7 +357,7 @@
 
   <script>
     /**
-     * ตั้งค่าหลัก (ใช้ Web App URL เดียวกันกับ index.html)
+     * ตั้งค่าหลัก (ใช้ Web App URL และ Session Key เดียวกันกับ index.html และหน้า QR แยกทุกหน้า)
      */
     const APP_CONFIG = {
       projectName: 'Chateau In Town Pinklao',
@@ -355,6 +368,35 @@
       RESIDENT_SESSION: 'condocare_resident_session_v1',
       CUSTOM_URL: 'condocare_custom_script_url'
     };
+
+    /** รายชื่อหน้าปลายทางที่อนุญาตให้พากลับอัตโนมัติหลังเข้าสู่ระบบ (ป้องกัน Open Redirect) */
+    const REDIRECT_LABELS = {
+      'index.html': 'หน้าหลักแจ้งเรื่องร้องเรียน',
+      'Car.html': 'จุดสแกน QR — บริการรถรับส่ง',
+      'Maid.html': 'จุดสแกน QR — แม่บ้านและความสะอาด',
+      'Fitness.html': 'จุดสแกน QR — ห้องฟิตเนส (Fitness)',
+      'Animal.html': 'จุดสแกน QR — พื้นที่สำหรับสัตว์เลี้ยง',
+      'SeCl.html': 'จุดสแกน QR — พนักงานรักษาความปลอดภัย (รปภ.)',
+      'Niti.html': 'จุดสแกน QR — นิติบุคคล',
+      'Pool.html': 'จุดสแกน QR — สระว่ายน้ำ'
+    };
+
+    /**
+     * ดึงหน้าปลายทางจาก ?redirect=... (คืนค่า 'index.html' หากไม่ระบุหรือไม่ปลอดภัย)
+     */
+    function getRedirectTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get('redirect') || '').trim();
+      if (/^[A-Za-z0-9_-]+\.html(\?[A-Za-z0-9_=&%-]*)?$/.test(raw)) {
+        return raw;
+      }
+      return 'index.html';
+    }
+
+    function getRedirectLabel(target) {
+      const fileOnly = String(target || 'index.html').split('?')[0];
+      return REDIRECT_LABELS[fileOnly] || 'หน้าแจ้งเรื่องร้องเรียน';
+    }
 
     function getScriptUrl() {
       try {
@@ -451,7 +493,7 @@
     }
 
     /**
-     * จัดการ Session การเข้าสู่ระบบของลูกบ้าน
+     * จัดการ Session การเข้าสู่ระบบของลูกบ้าน (แชร์ร่วมกันทุกหน้าในโดเมนเดียวกัน)
      */
     function saveResidentSession(resident) {
       const session = {
@@ -485,7 +527,7 @@
       document.querySelectorAll('.mode-btn').forEach(btn => {
         const active = btn.dataset.mode === mode;
         btn.className = active
-          ? 'mode-btn py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-center bg-white text-brand-800 shadow-xs'
+          ? 'mode-btn py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-center bg-white text-brand-800 shadow-sm'
           : 'mode-btn py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-medium transition-all cursor-pointer text-center text-slate-600 hover:text-slate-900';
       });
 
@@ -554,7 +596,7 @@
     }
 
     /**
-     * 1. ส่งฟอร์มเข้าสู่ระบบ
+     * 1. ส่งฟอร์มเข้าสู่ระบบ (และพากลับหน้าจุดสแกน QR เดิมหรือหน้าหลักอัตโนมัติ)
      */
     async function handleLoginSubmit(e) {
       e.preventDefault();
@@ -578,11 +620,12 @@
 
       try {
         const res = await gasPost({ action: 'resident_login', roomCode, phone });
+        const targetUrl = getRedirectTarget();
 
         if (res && res.status === 'success' && res.resident) {
           saveResidentSession(res.resident);
-          showToast('เข้าสู่ระบบสำเร็จ กำลังพาไปหน้าแจ้งเรื่องร้องเรียน...', 'success');
-          setTimeout(() => { window.location.href = 'index.html'; }, 550);
+          showToast(`เข้าสู่ระบบสำเร็จ กำลังพาไป${getRedirectLabel(targetUrl)}...`, 'success');
+          setTimeout(() => { window.location.href = targetUrl; }, 550);
         } else if (res && res.status === 'not_found') {
           setAlertBox('loginAlert', 'warning', `
             <div>${escapeHtml(res.message)}</div>
@@ -600,7 +643,7 @@
     }
 
     /**
-     * 2. ส่งฟอร์มสมัครสมาชิกใหม่ (ป้องกันเลขห้องซ้ำ + บันทึกเบอร์ด้วยเลข 0)
+     * 2. ส่งฟอร์มสมัครสมาชิกใหม่ (ป้องกันเลขห้องซ้ำ + บันทึกเบอร์ด้วยเลข 0 + พากลับหน้าเดิมอัตโนมัติ)
      */
     async function handleRegisterSubmit(e) {
       e.preventDefault();
@@ -630,15 +673,16 @@
 
       try {
         const res = await gasPost({ action: 'resident_register', roomCode, phone, name, building });
+        const targetUrl = getRedirectTarget();
 
         if (res && res.status === 'success' && res.resident) {
           saveResidentSession(res.resident);
           setAlertBox('registerAlert', 'success', `
             <div>${escapeHtml(res.message)}</div>
-            <div class="pt-1"><a href="index.html" class="inline-block px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">เข้าสู่หน้าแจ้งเรื่องร้องเรียนทันที →</a></div>
+            <div class="pt-1"><a href="${escapeHtml(targetUrl)}" class="inline-block px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">เข้าสู่${escapeHtml(getRedirectLabel(targetUrl))}ทันที →</a></div>
           `);
           showToast('สมัครสมาชิกสำเร็จ! กำลังเข้าสู่ระบบ...', 'success');
-          setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+          setTimeout(() => { window.location.href = targetUrl; }, 1000);
         } else if (res && res.status === 'duplicate') {
           setAlertBox('registerAlert', 'warning', `
             <div class="font-bold text-amber-900">ไม่สามารถสมัครซ้ำได้</div>
@@ -698,22 +742,26 @@
 
       try {
         const res = await gasPost({ action: 'resident_change_phone', roomCode, oldPhone, newPhone });
+        const targetUrl = getRedirectTarget();
 
         if (res && res.status === 'success' && res.resident) {
           // หากเครื่องนี้เข้าสู่ระบบด้วยห้องเดียวกันอยู่ อัปเดต Session ด้วยเบอร์ใหม่ทันที
           const currentSession = loadResidentSession();
-          if (currentSession && currentSession.roomCode === res.resident.roomCode) {
+          const isSameSession = currentSession && currentSession.roomCode === res.resident.roomCode;
+          if (isSameSession) {
             saveResidentSession(res.resident);
           }
 
           document.getElementById('changePhoneForm').reset();
           document.getElementById('cpRoomPreview').classList.add('hidden');
+          const nextActionHtml = isSameSession
+            ? `<a href="${escapeHtml(targetUrl)}" class="inline-block px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">กลับไปยัง${escapeHtml(getRedirectLabel(targetUrl))} →</a>`
+            : `<button type="button" onclick="switchMode('login', '${res.resident.roomCode}')" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold cursor-pointer">ไปหน้าเข้าสู่ระบบด้วยเบอร์ใหม่ →</button>`;
+
           setAlertBox('cpAlert', 'success', `
             <div class="font-bold text-emerald-900">เปลี่ยนหมายเลขโทรศัพท์สำเร็จ!</div>
             <div>${escapeHtml(res.message)}</div>
-            <div class="pt-1">
-              <button type="button" onclick="switchMode('login', '${res.resident.roomCode}')" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold cursor-pointer">ไปหน้าเข้าสู่ระบบด้วยเบอร์ใหม่ →</button>
-            </div>
+            <div class="pt-1">${nextActionHtml}</div>
           `);
           showToast('เปลี่ยนเบอร์โทรสำเร็จ ใช้เบอร์ใหม่เข้าระบบได้ทันที', 'success');
         } else {
@@ -748,12 +796,24 @@
       document.getElementById('projectTitle').textContent = APP_CONFIG.projectName;
       document.getElementById('footerYear').textContent = new Date().getFullYear();
 
+      const targetUrl = getRedirectTarget();
+      const targetLabel = getRedirectLabel(targetUrl);
+
+      // แสดงแถบแจ้งเตือนเมื่อลูกบ้านสแกน QR เฉพาะจุดเข้ามา
+      if (targetUrl !== 'index.html') {
+        document.getElementById('redirectContextTitle').textContent = targetLabel;
+        document.getElementById('redirectContextBox').classList.remove('hidden');
+      }
+
       const existing = loadResidentSession();
       if (existing) {
         document.getElementById('alreadyLoggedInBox').classList.remove('hidden');
         const floorText = existing.building ? `${existing.building} • ` : '';
         document.getElementById('alreadyLoggedInText').textContent =
           `ห้อง ${existing.roomFormatted} (${existing.roomCode}) • ${floorText}${existing.name || existing.phone}`;
+        const linkEl = document.getElementById('alreadyLoggedInLink');
+        linkEl.href = targetUrl;
+        linkEl.textContent = targetUrl !== 'index.html' ? 'กลับหน้าแจ้งเรื่อง →' : 'ไปหน้าแจ้งเรื่อง →';
       }
 
       const params = new URLSearchParams(window.location.search);
